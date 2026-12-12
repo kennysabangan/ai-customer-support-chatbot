@@ -1,25 +1,26 @@
 import Image from "next/image";
-import { ChatPanel, ModeBadge } from "@/components/chat/ChatPanel";
+import { ModeBadge } from "@/components/chat/ChatPanel";
 import { ChatProvider } from "@/components/chat/ChatProvider";
 import { ChatWidget } from "@/components/chat/ChatWidget";
-import { LeadsPanel } from "@/components/chat/LeadsPanel";
+import { DemoWorkspace } from "@/components/chat/DemoWorkspace";
 import { AskButton, MobileBar } from "@/components/site/ChatButtons";
 import {
   ArrowRightIcon,
   BookIcon,
+  CalendarIcon,
   ChatIcon,
   CheckIcon,
   ClockIcon,
   FlameIcon,
   HouseLogo,
-  InboxIcon,
+  PhoneChatIcon,
   PhoneIcon,
   SearchIcon,
   ShieldIcon,
   SnowIcon,
   SparkIcon,
   StarIcon,
-  UserIcon,
+  TicketIcon,
   WindIcon,
 } from "@/components/icons";
 import { business, faq } from "@/lib/knowledge-base";
@@ -55,7 +56,7 @@ function Header() {
             Portfolio demo
           </span>
           <span>
-            Halden Heating &amp; Air is a fictional business. The AI assistant and leads inbox are fully working.{" "}
+            Halden Heating &amp; Air is a fictional business. The website + WhatsApp assistant, bookings and inbox all work.{" "}
             <a href="#how-it-works" className="font-semibold text-brand-700 underline-offset-2 hover:underline">
               How it works
             </a>
@@ -264,33 +265,26 @@ function AssistantDemo() {
   return (
     <section id="assistant" className="scroll-mt-20 bg-gradient-to-b from-brand-50/70 to-white">
       <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6 lg:py-28">
-        <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div className="max-w-2xl">
-            <Eyebrow>Live AI assistant</Eyebrow>
-            <h2 className="mt-3 font-display text-[34px] font-semibold leading-tight tracking-tight sm:text-[44px]">
-              Ask anything. Watch the lead land in the inbox.
-            </h2>
-            <p className="mt-4 text-[17px] leading-relaxed text-slate-600">
-              The assistant answers only from Halden&apos;s own help center ({faq.length} articles), streams its replies, and
-              when someone is ready to book it collects their name, email and need, then drops the lead into the inbox on
-              the right.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-2 lg:justify-end">
-            <ModeBadge />
-            <span className="inline-flex items-center rounded-full bg-white px-2.5 py-0.5 text-[11px] font-semibold text-slate-600 ring-1 ring-slate-200">
-              Try: &ldquo;I smell gas&rdquo; or &ldquo;talk to a person&rdquo;
-            </span>
-          </div>
+        <div className="max-w-3xl">
+          <Eyebrow>Live AI assistant</Eyebrow>
+          <h2 className="mt-3 font-display text-[34px] font-semibold leading-tight tracking-tight sm:text-[44px]">
+            One assistant for your website and WhatsApp
+          </h2>
+          <p className="mt-4 text-[17px] leading-relaxed text-slate-600">
+            It answers only from Halden&apos;s knowledge base ({faq.length} articles) and shows the sources behind every
+            answer. It books appointments into open calendar slots, captures leads, and hands off to a person with a ticket
+            summary so nobody has to repeat themselves.
+          </p>
+          <p className="mt-4 flex flex-wrap gap-2 text-[12.5px]">
+            {["My AC is blowing warm air", "Book appointment", "Talk to a human", "I smell gas"].map((t) => (
+              <span key={t} className="rounded-full bg-white px-2.5 py-1 font-medium text-slate-600 ring-1 ring-slate-200">
+                Try: &ldquo;{t}&rdquo;
+              </span>
+            ))}
+          </p>
         </div>
-
-        <div className="mt-10 grid gap-6 lg:grid-cols-[1.25fr_1fr]">
-          <div className="h-[600px] min-w-0 overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_30px_80px_-40px_rgba(14,90,138,0.45)] lg:h-[640px]">
-            <ChatPanel variant="inline" />
-          </div>
-          <div className="h-[520px] min-w-0 lg:h-[640px]">
-            <LeadsPanel />
-          </div>
+        <div className="mt-10">
+          <DemoWorkspace />
         </div>
       </div>
     </section>
@@ -301,14 +295,14 @@ function HowItWorks() {
   const steps = [
     {
       icon: BookIcon,
-      title: "Knowledge base",
-      text: `${faq.length} help articles written from the business's real policies, prices and troubleshooting steps, each tagged with the phrases customers actually use.`,
+      title: "Visible knowledge base",
+      text: `${faq.length} articles written from the business's real policies, prices and troubleshooting steps. Visitors and staff can browse it, and every answer cites the articles it used.`,
       detail: "lib/knowledge-base.ts",
     },
     {
       icon: SearchIcon,
-      title: "Retrieval",
-      text: "Every question is matched against the knowledge base (BM25 ranking with synonym normalization and light stemming). The top passages become the only facts the bot may use.",
+      title: "Retrieval with sources",
+      text: "Each question is matched against the knowledge base (BM25 ranking with synonym normalization). The top passages are the only facts the bot may use, and they're shown under the reply.",
       detail: "lib/retrieval.ts",
     },
     {
@@ -318,16 +312,22 @@ function HowItWorks() {
       detail: "app/api/chat/route.ts",
     },
     {
-      icon: InboxIcon,
-      title: "Lead capture",
-      text: "Booking intent triggers a 3-field form inside the chat. Emails or phone numbers typed in chat are captured too. Leads are validated server-side with the transcript attached.",
-      detail: "app/api/leads/route.ts",
+      icon: CalendarIcon,
+      title: "Appointment booking",
+      text: "Booking intent opens a slot picker inside the chat: pick a 2-hour window, confirm name and email, and the appointment lands on the dispatch calendar.",
+      detail: "lib/slots.ts",
     },
     {
-      icon: UserIcon,
-      title: "Human handoff",
-      text: "Safety topics (gas, carbon monoxide), “talk to a person” requests and anything the bot isn't sure about go to a dispatcher instead of a guess.",
-      detail: "lib/intent.ts",
+      icon: TicketIcon,
+      title: "Human handoff with a ticket",
+      text: "\u201CTalk to a human\u201D, safety issues and questions the bot can't answer open a ticket with a summary of the chat, a priority and a suggested next step.",
+      detail: "lib/ticket.ts",
+    },
+    {
+      icon: PhoneChatIcon,
+      title: "Website and WhatsApp",
+      text: "The same reply engine powers the website widget and a WhatsApp Business Cloud API webhook, so answers stay identical on both channels.",
+      detail: "app/api/whatsapp/route.ts",
     },
   ];
   return (
@@ -344,7 +344,7 @@ function HowItWorks() {
           </p>
         </div>
 
-        <ol className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-5">
+        <ol className="mt-12 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {steps.map((s, i) => (
             <li key={s.title} className="relative flex min-w-0 flex-col rounded-3xl border border-slate-200 bg-white p-6">
               <div className="flex items-center justify-between">
@@ -370,8 +370,9 @@ function HowItWorks() {
                 ["Visitor", "types a question in the widget"],
                 ["POST /api/chat", "detect intent, retrieve top 4 articles"],
                 ["Answer", "AI SDK streamText() with the articles as context, or FAQ fallback"],
-                ["Widget", "renders tokens as they arrive, plus source and follow-up chips"],
-                ["POST /api/leads", "validated lead + transcript to the inbox, CRM or Slack"],
+                ["Widget", "streams tokens, cites sources, offers booking or handoff cards"],
+                ["POST /api/leads", "appointment, lead or ticket (with summary) to the inbox"],
+                ["POST /api/whatsapp", "same engine for WhatsApp Business messages"],
               ].map(([a, b]) => (
                 <li key={a} className="flex min-w-0 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-4">
                   <span className="shrink-0 font-mono text-[13px] font-semibold text-brand-800 sm:w-36">{a}</span>
@@ -609,8 +610,8 @@ function BuiltBy() {
           </h2>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-slate-300">
             I&apos;m Kenneth Sabangan, founder of ScaleSolving LLC, an AI automation agency. I&apos;ve been coding since 2020
-            and build support chatbots trained on a business&apos;s own FAQs, policies and price sheets, connected to the CRM,
-            inbox or calendar the team already uses.
+            and build chatbots for websites and WhatsApp that answer from a business&apos;s own FAQs, policies and price
+            sheets, book appointments into its calendar, capture leads into its CRM and hand off to the team with context.
           </p>
           <div className="mt-8 flex flex-col gap-3 sm:flex-row">
             <a

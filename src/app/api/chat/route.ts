@@ -35,7 +35,7 @@ function sanitize(input: unknown): ChatMessage[] {
 }
 
 export async function POST(req: Request) {
-  let body: { messages?: unknown; leadCaptured?: unknown };
+  let body: { messages?: unknown; booked?: unknown };
   try {
     body = await req.json();
   } catch {
@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     return Response.json({ error: "Expected a user message" }, { status: 400 });
   }
 
-  const plan = planReply(messages, body.leadCaptured === true);
+  const plan = planReply(messages, body.booked === true);
   const headers = (mode: "ai" | "demo") => ({
     "Content-Type": "text/plain; charset=utf-8",
     "Cache-Control": "no-store",

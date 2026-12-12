@@ -12,7 +12,8 @@ export interface ChatMeta {
   sources: { id: string; question: string; category: string }[];
   related: string[];
   lead: ExtractedLead | null;
-  showLeadForm: boolean;
+  /** In-chat action card to show under the reply. */
+  action: "book" | "handoff" | null;
   handoff: boolean;
   confident: boolean;
 }
@@ -26,7 +27,7 @@ export interface Plan {
   forceFallback: boolean;
 }
 
-export function planReply(messages: ChatMessage[], leadCaptured = false): Plan {
+export function planReply(messages: ChatMessage[], booked = false): Plan {
   const userTurns = messages.filter((m) => m.role === "user");
   const last = userTurns.at(-1)?.content.trim() ?? "";
   const previous = userTurns.at(-2)?.content ?? "";
@@ -46,9 +47,15 @@ export function planReply(messages: ChatMessage[], leadCaptured = false): Plan {
 
   const handoff = intent === "handoff" || safety;
   const wantsLead = intent === "lead" || Boolean(top?.entry.leadIntent && intent !== "greeting");
-  // Once a lead is in, only show the form again for a human handoff.
-  const showLeadForm =
-    !hasContact && (handoff || (!leadCaptured && (wantsLead || (!top && intent === "question"))));
+  const unresolved = !top && intent === "question";
+  // Booking is offered once; handoff (or an unanswered question) always gets the ticket card.
+  const action: ChatMeta["action"] = hasContact
+    ? null
+    : handoff || unresolved
+      ? "handoff"
+      : wantsLead && !booked
+        ? "book"
+        : null;
 
   const related = hits
     .slice(top ? 1 : 0)
@@ -73,20 +80,20 @@ export function planReply(messages: ChatMessage[], leadCaptured = false): Plan {
     fallbackText =
       faq.find((f) => f.id === (/carbon|co\b/i.test(last) ? "carbon-monoxide" : "gas-smell"))?.answer ?? "";
   } else if (intent === "handoff") {
-    fallbackText = `Of course, I'll get a team member on this. Leave your name and email below and a dispatcher will reach out within 15 minutes during business hours. For anything urgent, call ${business.phone} (24/7).`;
+    fallbackText = `Of course. I'll hand this conversation to a team member: add your name and email below and I'll open a support ticket with a summary of what we've discussed, so you won't have to repeat yourself. For anything urgent, call ${business.phone} (24/7).`;
   } else if (intent === "greeting") {
     fallbackText = `Hi there! I'm ${business.shortName}'s virtual assistant. I can answer questions about repairs, pricing, maintenance plans and new systems, or get a technician booked for you. What's going on with your heating or cooling?`;
   } else if (intent === "thanks") {
     fallbackText = "You're welcome! Is there anything else I can help you with?";
   } else if (top) {
     fallbackText = top.entry.answer;
-    if (wantsLead && !leadCaptured) fallbackText += "\n\nWant us to take a look? Leave your details below and our dispatcher will confirm a time.";
+    if (action === "book") fallbackText += "\n\nWant a technician to take a look? Pick a time below and I'll book it.";
   } else if (intent === "lead") {
-    fallbackText = leadCaptured
-      ? "Your request is already with our dispatcher, and they'll confirm a time shortly. Want me to add anything to it?"
-      : faq.find((f) => f.id === "booking")!.answer;
+    fallbackText = booked
+      ? "You're already booked in, and our dispatcher has your details. Want me to pass anything else along to your technician?"
+      : "Happy to get that booked. Pick a time that works below, and I'll reserve it for you.";
   } else {
-    fallbackText = `I don't have a confident answer for that in ${business.shortName}'s knowledge base, and I'd rather not guess. Leave your details below and a team member will get back to you, or try one of the topics below.`;
+    fallbackText = `I don't have a confident answer for that in ${business.shortName}'s knowledge base, and I'd rather not guess. I can open a ticket for a team member to follow up, or you can try one of the topics below.`;
   }
 
   return {
@@ -97,13 +104,14 @@ export function planReply(messages: ChatMessage[], leadCaptured = false): Plan {
       intent,
       sources: top
         ? hits
-            .filter((h) => isConfident(h))
-            .slice(0, 2)
+            // Only cite secondary articles that are nearly as relevant as the best one.
+            .filter((h, i) => isConfident(h) && (i === 0 || h.score >= hits[0].score * 0.6))
+            .slice(0, 3)
             .map((h) => ({ id: h.entry.id, question: h.entry.question, category: h.entry.category }))
         : [],
       related,
       lead: hasContact ? extracted : null,
-      showLeadForm,
+      action,
       handoff,
       confident: Boolean(top),
     },
@@ -123,9 +131,11 @@ export function buildSystemPrompt(plan: Plan): string {
     "- Never invent prices, policies, discounts or availability that are not in the excerpts.",
     "- If the excerpts don't answer the question, say you're not sure and offer to connect them with the team.",
     "- For anything about gas smells or carbon monoxide, tell them to leave the home and call 911 or the gas utility first.",
-    plan.meta.showLeadForm
-      ? "- A short contact form (name, email, what they need) will appear under your reply. When it fits, invite them to fill it in so a dispatcher can confirm a time. Do not ask them to type their details."
-      : "- Don't ask for contact details unless they want to book.",
+    plan.meta.action === "book"
+      ? "- A booking card with open calendar slots will appear under your reply. When it fits, invite them to pick a time there. Do not ask them to type their details or propose times yourself."
+      : plan.meta.action === "handoff"
+        ? "- A 'talk to a human' card will appear under your reply that opens a support ticket with a summary of this chat. Tell them a team member will follow up and they won't need to repeat themselves."
+        : "- Don't ask for contact details unless they want to book.",
     "",
     "Knowledge base excerpts (most relevant first):",
     context,

@@ -1,5 +1,5 @@
 import { streamText } from "ai";
-import { getModel } from "@/lib/ai-config";
+import { getModel, providerOptions } from "@/lib/ai-config";
 import { buildSystemPrompt, planReply, type ChatMessage } from "@/lib/responder";
 
 export const maxDuration = 30;
@@ -64,7 +64,8 @@ export async function POST(req: Request) {
       model: selected.model,
       instructions: buildSystemPrompt(plan),
       messages,
-      maxOutputTokens: 400,
+      maxOutputTokens: 4000,
+      providerOptions,
       abortSignal: req.signal,
       onError: ({ error }) => console.error("[chat] model error:", error),
     });

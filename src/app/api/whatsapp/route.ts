@@ -1,5 +1,5 @@
 import { generateText } from "ai";
-import { getModel } from "@/lib/ai-config";
+import { getModel, providerOptions } from "@/lib/ai-config";
 import { buildSystemPrompt, planReply } from "@/lib/responder";
 
 /**
@@ -48,7 +48,8 @@ export async function POST(req: Request) {
         model: selected.model,
         instructions: buildSystemPrompt(plan),
         prompt: text,
-        maxOutputTokens: 300,
+        maxOutputTokens: 4000,
+        providerOptions,
       });
       if (result.text.trim()) reply = result.text.trim();
     } catch (error) {

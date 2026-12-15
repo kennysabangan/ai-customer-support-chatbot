@@ -117,9 +117,9 @@ cp .env.example .env.local
 
 | Variable | Purpose |
 | --- | --- |
-| `AI_GATEWAY_API_KEY` | Use Claude through the Vercel AI Gateway (default model `anthropic/claude-opus-5-5`) |
-| `ANTHROPIC_API_KEY` | Use Claude directly from Anthropic (default model `claude-opus-5-5`) |
-| `CHAT_MODEL` | Optional model override, e.g. `claude-haiku-5-5` for a cheaper, faster bot |
+| `AI_GATEWAY_API_KEY` | Use Claude through the Vercel AI Gateway (default model `anthropic/claude-haiku-5-5`) |
+| `ANTHROPIC_API_KEY` | Use Claude directly from Anthropic (default model `claude-haiku-5-5`) |
+| `CHAT_MODEL` | Optional model override, e.g. `claude-sonnet-5-5` or `claude-opus-5-5` for a more capable model |
 | `WHATSAPP_VERIFY_TOKEN` | Token you choose for the webhook verify handshake |
 | `WHATSAPP_TOKEN` | WhatsApp Business Cloud API access token |
 | `WHATSAPP_PHONE_NUMBER_ID` | The sending phone number's ID |

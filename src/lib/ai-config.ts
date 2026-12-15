@@ -5,10 +5,10 @@ import { gateway } from "ai";
  * Picks a Claude model from optional env vars. With no key set the app runs in demo mode,
  * where answers come straight from the built-in FAQ matcher.
  *
- *   AI_GATEWAY_API_KEY  -> Vercel AI Gateway (CHAT_MODEL, default "anthropic/claude-opus-5-5")
- *   ANTHROPIC_API_KEY   -> Anthropic directly (CHAT_MODEL, default "claude-opus-5-5")
+ *   AI_GATEWAY_API_KEY  -> Vercel AI Gateway (CHAT_MODEL, default "anthropic/claude-haiku-5-5")
+ *   ANTHROPIC_API_KEY   -> Anthropic directly (CHAT_MODEL, default "claude-haiku-5-5")
  */
-const DEFAULT_MODEL = "claude-opus-5-5";
+const DEFAULT_MODEL = "claude-haiku-5-5";
 
 export function getModel() {
   const configured = process.env.CHAT_MODEL?.trim();

@@ -1,5 +1,5 @@
 import { generateText } from "ai";
-import { getModel } from "./ai-config";
+import { getModel, providerOptions } from "./ai-config";
 import { faq } from "./knowledge-base";
 import { extractLead, isSafetyIssue } from "./intent";
 import { isConfident, retrieve } from "./retrieval";
@@ -71,7 +71,8 @@ export async function summarizeTicket(transcript: TranscriptLine[], need: string
       instructions:
         "You write handoff notes for a home-services dispatcher. In 2 short sentences, summarize what the customer needs and what the assistant already told them. Plain text, no greeting, no markdown.",
       prompt: transcript.map((l) => `${l.role === "user" ? "Customer" : "Assistant"}: ${l.content}`).join("\n"),
-      maxOutputTokens: 160,
+      maxOutputTokens: 2000,
+      providerOptions,
     });
     return text.trim() ? { ...base, summary: text.trim(), generatedBy: "ai" } : base;
   } catch {

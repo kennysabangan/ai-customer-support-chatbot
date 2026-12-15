@@ -391,8 +391,8 @@ function HowItWorks() {
                 <CheckIcon width={18} height={18} className="mt-0.5 shrink-0 text-emerald-600" />
                 <span>
                   <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[12.5px] text-slate-800">AI_GATEWAY_API_KEY</code> or{" "}
-                  <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[12.5px] text-slate-800">OPENAI_API_KEY</code>{" "}
-                  switches on model answers.
+                  <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-[12.5px] text-slate-800">ANTHROPIC_API_KEY</code>{" "}
+                  switches on Claude answers.
                 </span>
               </li>
               <li className="flex gap-2">

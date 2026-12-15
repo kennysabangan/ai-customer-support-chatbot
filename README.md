@@ -18,7 +18,7 @@ The demo runs on the site of **Halden Heating & Air**, a fictional HVAC company.
 - **Website widget and WhatsApp preview.** One toggle shows the same bot, with the same conversation, as a website chat widget or in a WhatsApp-style phone view.
 - **Real WhatsApp webhook.** `/api/whatsapp` handles the WhatsApp Business Cloud API verify handshake and incoming messages and replies through the Graph API. With no WhatsApp credentials it returns a dry-run reply so you can test it with curl.
 - **Streaming replies** with a typing indicator, starter questions and follow-up suggestions.
-- **Works with or without an API key.** With `AI_GATEWAY_API_KEY` or `OPENAI_API_KEY` set, replies and ticket summaries come from the model via the Vercel AI SDK. With no key (or a bad key, or a provider outage), the built-in retrieval matcher answers from the same articles, so the live demo always works.
+- **Works with or without an API key.** With `AI_GATEWAY_API_KEY` or `ANTHROPIC_API_KEY` set, replies and ticket summaries come from Claude via the Vercel AI SDK. With no key (or a bad key, or a provider outage), the built-in retrieval matcher answers from the same articles, so the live demo always works.
 - Premium, light-only, mobile-first layout. Checked for horizontal overflow and clipped text at 375, 390, 768, 1024 and 1440px.
 
 ## Upwork-style use cases
@@ -70,7 +70,7 @@ WhatsApp ───────┘   (/api/whatsapp)    2. retrieve the top knowl
 | Reply planning, cited sources, fallback answers, system prompt | `src/lib/responder.ts` |
 | Calendar slots | `src/lib/slots.ts` |
 | Handoff ticket summary (model or rules) | `src/lib/ticket.ts` |
-| Model selection (AI Gateway / OpenAI / demo) | `src/lib/ai-config.ts` |
+| Model selection (AI Gateway / Anthropic / demo) | `src/lib/ai-config.ts` |
 | Streaming chat endpoint | `src/app/api/chat/route.ts` |
 | Leads, appointments and tickets | `src/app/api/leads/route.ts` |
 | WhatsApp Business webhook | `src/app/api/whatsapp/route.ts` |
@@ -82,7 +82,7 @@ To use it for another business, replace `knowledge-base.ts` with that business's
 
 - Next.js 16 (App Router) + React 19 + TypeScript
 - Tailwind CSS v4
-- Vercel AI SDK (`ai`, `@ai-sdk/openai`) with optional Vercel AI Gateway
+- Claude (Anthropic) via the Vercel AI SDK (`ai`, `@ai-sdk/anthropic`), with optional Vercel AI Gateway
 - zod for request validation
 - WhatsApp Business Cloud API (optional)
 - Deployable to Vercel with no environment variables required
@@ -117,9 +117,9 @@ cp .env.example .env.local
 
 | Variable | Purpose |
 | --- | --- |
-| `AI_GATEWAY_API_KEY` | Use the Vercel AI Gateway (default model `openai/gpt-5.4-mini`) |
-| `OPENAI_API_KEY` | Use OpenAI directly (default model `gpt-5.4-mini`) |
-| `CHAT_MODEL` | Optional model override |
+| `AI_GATEWAY_API_KEY` | Use Claude through the Vercel AI Gateway (default model `anthropic/claude-haiku-5-5`) |
+| `ANTHROPIC_API_KEY` | Use Claude directly from Anthropic (default model `claude-haiku-5-5`) |
+| `CHAT_MODEL` | Optional model override, e.g. `claude-sonnet-5-5` or `claude-opus-5-5` for a more capable model |
 | `WHATSAPP_VERIFY_TOKEN` | Token you choose for the webhook verify handshake |
 | `WHATSAPP_TOKEN` | WhatsApp Business Cloud API access token |
 | `WHATSAPP_PHONE_NUMBER_ID` | The sending phone number's ID |
@@ -138,7 +138,7 @@ npm run build && npm start
 
 ## Deploy
 
-Import the repository in Vercel and deploy. No environment variables are needed. Add a model key to move from Demo mode to AI mode, and the WhatsApp variables to answer real WhatsApp messages (set the webhook URL to `https://<your-domain>/api/whatsapp`).
+Import the repository in Vercel and deploy. No environment variables are needed. Add an Anthropic (or AI Gateway) key to move from Demo mode to Claude answers, and the WhatsApp variables to answer real WhatsApp messages (set the webhook URL to `https://<your-domain>/api/whatsapp`).
 
 ## Notes
 

@@ -1,16 +1,16 @@
 import { generateText } from "ai";
-import { getModel } from "@/lib/ai-config";
+import { getModel, providerOptions } from "@/lib/ai-config";
 import { buildSystemPrompt, planReply } from "@/lib/responder";
 
 /**
- * WhatsApp Cloud API webhook: the same knowledge base and reply logic as the website widget.
+ * WhatsApp Cloud API webhook: the same knowledge base and reply logic as the web workbench.
  *
  *   WHATSAPP_VERIFY_TOKEN     token you enter in the Meta developer console (webhook verification)
  *   WHATSAPP_TOKEN            permanent access token (to send replies)
  *   WHATSAPP_PHONE_NUMBER_ID  the business phone number id
  *
  * Without WHATSAPP_TOKEN the route runs as a dry run and returns the reply it would send,
- * so it can be tested with curl. Conversation memory and lead storage would live in a
+ * so it can be tested with curl. Conversation memory would live in a
  * database keyed by the sender's number in production.
  */
 
@@ -40,25 +40,25 @@ export async function POST(req: Request) {
   if (!message?.from || !text) return Response.json({ ok: true, ignored: true });
 
   const plan = planReply([{ role: "user", content: text }]);
-  let reply = plan.fallbackText;
+  let reply = plan.text;
   const selected = getModel();
-  if (selected && !plan.forceFallback) {
+  if (selected) {
     try {
       const result = await generateText({
         model: selected.model,
         instructions: buildSystemPrompt(plan),
         prompt: text,
-        maxOutputTokens: 300,
+        maxOutputTokens: 4000,
+        providerOptions,
       });
       if (result.text.trim()) reply = result.text.trim();
     } catch (error) {
-      console.error("[whatsapp] model error, using FAQ answer:", error);
+      console.error("[whatsapp] model error, using reviewed answer:", error);
     }
   }
-  // The web widget shows a card for these; on WhatsApp we offer a keyword reply instead.
-  reply = reply.replace(/\n\nWant a technician to take a look\?[\s\S]*$/, "");
-  if (plan.meta.action === "book") reply += "\n\nReply BOOK to see open appointment times.";
-  if (plan.meta.action === "handoff") reply += "\n\nReply HUMAN and a team member will take over this chat.";
+  // WhatsApp has its own bold syntax and no citation chips.
+  reply = reply.replace(/\s?\[\d+\]/g, "").replace(/\*\*/g, "*");
+  if (plan.meta.action === "escalate") reply += "\n\nReply HUMAN and a specialist will take over this chat.";
 
   const token = process.env.WHATSAPP_TOKEN;
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;

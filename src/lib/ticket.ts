@@ -1,80 +1,88 @@
-import { generateText } from "ai";
-import { getModel } from "./ai-config";
-import { faq } from "./knowledge-base";
-import { extractLead, isSafetyIssue } from "./intent";
-import { isConfident, retrieve } from "./retrieval";
+import { actions, type ActionId } from "./actions";
+import { articleById } from "./knowledge-base";
+import type { ChatMessage } from "./responder";
+import { scenarioById, type ScenarioId } from "./scenarios";
 
-export interface TranscriptLine {
-  role: "user" | "assistant";
-  content: string;
+export interface TicketInput {
+  scenarioId: ScenarioId | null;
+  transcript: ChatMessage[];
+  completed: ActionId[];
+  /** Knowledge base articles cited in the chat. */
+  articleIds: string[];
 }
 
-export interface TicketSummary {
+export interface Ticket {
+  subject: string;
+  priority: "Normal" | "High" | "Urgent";
+  team: string;
+  customer: string;
   summary: string;
-  issue: string;
-  topics: string[];
-  priority: "High" | "Normal";
+  facts: string[];
+  tried: string[];
   nextStep: string;
-  generatedBy: "ai" | "rules";
+  writtenBy: "rules" | "model";
 }
 
-const URGENT = /no heat|no cool|not (heating|cooling)|leak|gas|carbon|co alarm|emergency|urgent|asap|smoke|burning|sparks?/i;
-const SMALL_TALK = /^\s*(hi|hello|hey|thanks|thank you|ok(ay)?|yes|no|talk to (a )?(human|person)|human|agent)\b[\s!.?]*$/i;
+const URGENT = /\b(urgent|asap|outage|down|breach|legal|lawyer|immediately|production)\b/i;
+const ANGRY = /\b(unacceptable|ridiculous|angry|furious|terrible|cancel my|chargeback)\b/i;
+const SMALL_TALK = /^.{0,24}$/;
 
-/** Rule-based summary: always available, no API key needed. */
-export function summarizeWithRules(transcript: TranscriptLine[], need: string): TicketSummary {
-  const userLines = transcript
-    .filter((l) => l.role === "user")
-    .map((l) => l.content.trim())
-    .filter((t) => t && !SMALL_TALK.test(t) && !extractLead(t).email);
-  const issue = (userLines.find((t) => t.length > 12) ?? need ?? "General question").slice(0, 160).replace(/[.!?\s]+$/, "");
-  const all = [need, ...userLines].join(" ");
+const plain = (s: string) =>
+  s.replace(/\s?\[\d+\]/g, "").replace(/[*`]/g, "").replace(/\s+/g, " ").trim();
 
-  const topicIds = new Set<string>();
-  for (const line of [need, ...userLines]) {
-    const top = retrieve(line, 1)[0];
-    if (isConfident(top)) topicIds.add(top.entry.id);
-  }
-  const topics = [...topicIds].map((id) => faq.find((f) => f.id === id)!.question);
-  const safety = isSafetyIssue(all);
-  const priority = safety || URGENT.test(all) ? "High" : "Normal";
-  const unanswered = transcript.some((l) => l.role === "assistant" && /rather not guess|don't have a confident answer/i.test(l.content));
+const clip = (s: string, max: number) => (s.length <= max ? s : `${s.slice(0, max - 1).replace(/\s+\S*$/, "")}…`);
 
-  const nextStep = safety
-    ? "Call back now. Confirm everyone is out of the home and the utility has cleared it, then dispatch the on-call tech."
-    : unanswered
-      ? "Reply with an answer, then add it to the knowledge base so the assistant can handle it next time."
-      : priority === "High"
-        ? "Call back within 15 minutes and offer the first available slot today."
-        : /price|cost|quote|estimate|replace|install/i.test(all)
-        ? "Call to schedule a free in-home estimate."
-        : "Call or email to confirm the details and offer the next open slot.";
+/** Rule-based handoff ticket: always available, no API key needed. */
+export function buildTicket({ scenarioId, transcript, completed, articleIds }: TicketInput): Ticket {
+  const scenario = scenarioId ? scenarioById.get(scenarioId) : undefined;
+  const userLines = transcript.filter((l) => l.role === "user").map((l) => plain(l.content));
+  const issue = userLines.find((t) => !SMALL_TALK.test(t)) ?? userLines[0] ?? "No question asked yet";
+  const later = userLines.filter((t) => t !== issue && /\?$/.test(t)).slice(-2);
+  const all = userLines.join(" ");
+  const titles = articleIds.map((id) => articleById.get(id)?.title).filter((t): t is string => Boolean(t));
+  const done = completed.filter((id) => id !== "escalate").map((id) => actions[id].done);
 
-  const turns = transcript.filter((l) => l.role === "user").length;
-  const summary = `Customer reported \u201C${issue}.\u201D ${
-    topics.length
-      ? `The assistant answered from ${topics.slice(0, 3).map((t) => `\u201C${t}\u201D`).join(", ")}${/[?!.]$/.test(topics[Math.min(topics.length, 3) - 1]) ? "" : "."}`
-      : "The assistant couldn't answer this from the knowledge base."
-  } Asked for a person after ${turns} message${turns === 1 ? "" : "s"}.`;
+  const who = scenario ? `${scenario.customer.name} (${scenario.customer.company})` : "A visitor";
+  const summary = [
+    `${who} wrote: “${clip(issue, 170)}”`,
+    later.length ? `They also asked ${later.map((q) => `“${clip(q, 80)}”`).join(" and ")}` : "",
+    done.length
+      ? `The assistant completed: ${done.join("; ")}.`
+      : userLines.length
+        ? "Nothing has been changed on the account yet."
+        : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
 
-  return { summary, issue, topics, priority, nextStep, generatedBy: "rules" };
+  const base = scenario?.priority ?? "Normal";
+  return {
+    subject: scenario ? `${scenario.title}: ${scenario.teaser}` : clip(issue, 80),
+    priority: URGENT.test(all) || ANGRY.test(all) ? (base === "High" ? "Urgent" : "High") : base,
+    team: scenario?.team ?? "General support",
+    customer: scenario
+      ? `${scenario.customer.name}, ${scenario.customer.company} (${scenario.customer.plan})`
+      : "Not signed in",
+    summary,
+    facts: scenario?.facts ?? [],
+    tried: [...titles.slice(0, 3).map((t) => `Shared “${t}”`), ...done],
+    nextStep: done.length
+      ? "Confirm the completed action solved the problem, then reply to the remaining question."
+      : (scenario?.nextStep ?? "Reply with an answer, then add it to the knowledge base."),
+    writtenBy: "rules",
+  };
 }
 
-/** Uses the model for a natural summary when a key is configured; otherwise rules. */
-export async function summarizeTicket(transcript: TranscriptLine[], need: string): Promise<TicketSummary> {
-  const base = summarizeWithRules(transcript, need);
-  const selected = getModel();
-  if (!selected || transcript.length === 0) return base;
-  try {
-    const { text } = await generateText({
-      model: selected.model,
-      instructions:
-        "You write handoff notes for a home-services dispatcher. In 2 short sentences, summarize what the customer needs and what the assistant already told them. Plain text, no greeting, no markdown.",
-      prompt: transcript.map((l) => `${l.role === "user" ? "Customer" : "Assistant"}: ${l.content}`).join("\n"),
-      maxOutputTokens: 160,
-    });
-    return text.trim() ? { ...base, summary: text.trim(), generatedBy: "ai" } : base;
-  } catch {
-    return base;
-  }
+export function ticketToMarkdown(t: Ticket, note = "") {
+  return [
+    `# ${t.subject}`,
+    `Priority: ${t.priority} · Team: ${t.team} · Customer: ${t.customer}`,
+    `## Summary\n${t.summary}`,
+    t.facts.length ? `## Account facts\n${t.facts.map((f) => `- ${f}`).join("\n")}` : "",
+    t.tried.length ? `## Already done\n${t.tried.map((f) => `- ${f}`).join("\n")}` : "",
+    `## Suggested next step\n${t.nextStep}`,
+    note.trim() ? `## Note\n${note.trim()}` : "",
+  ]
+    .filter(Boolean)
+    .join("\n\n");
 }

@@ -1,314 +1,383 @@
 /**
- * Halden Heating & Air is a fictional company created for this demo.
- * Every name, phone number, address, price and policy below is sample data.
+ * Halden is a fictional subscription-billing platform created for this demo.
+ * Every company, person, price, policy and invoice in this repo is sample data.
  *
- * In a real deployment this file is replaced by the client's own content:
- * help-center articles, price sheets, policy PDFs, past support emails, etc.
+ * In a real deployment this file is replaced by the client's own content, synced from
+ * their help center, docs site or policy PDFs.
  */
 
 export const business = {
-  name: "Halden Heating & Air",
-  shortName: "Halden",
-  tagline: "Heating, cooling & indoor air for Cedar Valley homes",
-  phone: "(555) 014-2290",
-  phoneHref: "tel:+15550142290",
-  email: "service@halden-demo.com",
-  address: "418 Millbrook Ave, Cedar Valley",
-  hours: "Mon–Fri 7am–7pm · Sat 8am–4pm · 24/7 emergency line",
-  license: "Lic. #HV-204817 (sample)",
-  rating: 4.9,
-  reviewCount: 612,
-  serviceArea: ["Cedar Valley", "Ashford", "North Ridge", "Millbrook", "Lake Corran", "Pine Hollow"],
+  name: "Halden",
+  description: "a subscription billing platform with invoices, usage metering and webhooks",
+  supportHours: "Mon–Fri, 6am–8pm ET",
 };
 
-export type FaqCategory =
-  | "Booking & pricing"
-  | "Repairs"
-  | "Installs & upgrades"
-  | "Maintenance"
-  | "Safety"
-  | "Company";
+export type KbCategory = "Billing" | "Developers" | "Security" | "Plans" | "Account";
 
-export interface FaqEntry {
+export interface KbSection {
   id: string;
-  category: FaqCategory;
-  question: string;
-  answer: string;
-  /** Extra phrasings and terms customers actually use. Improves retrieval. */
-  keywords: string[];
-  /** When this topic usually means "I want to book", offer the lead form. */
-  leadIntent?: boolean;
-  /** When this topic should go straight to a human. */
-  handoff?: boolean;
+  heading: string;
+  body: string;
 }
 
-export const faq: FaqEntry[] = [
+export interface KbArticle {
+  id: string;
+  title: string;
+  category: KbCategory;
+  updated: string;
+  /** How a customer would ask for this. Used for follow-up suggestions. */
+  ask: string;
+  /** Extra terms customers actually use. Improves retrieval. */
+  keywords: string;
+  sections: KbSection[];
+}
+
+export const articles: KbArticle[] = [
   {
-    id: "hours",
-    category: "Company",
-    question: "What are your hours?",
-    answer:
-      "Our office is open Monday–Friday 7am–7pm and Saturday 8am–4pm. For no-heat, no-cool or leak emergencies, our on-call technicians answer 24/7 at (555) 014-2290.",
-    keywords: ["open", "close", "closing", "weekend", "saturday", "sunday", "today", "time", "schedule"],
+    id: "proration",
+    title: "How proration works when you change plans",
+    category: "Billing",
+    updated: "Nov 18",
+    ask: "How does proration work?",
+    keywords: "prorated proration downgrade upgrade mid-cycle difference unused days switch",
+    sections: [
+      {
+        id: "formula",
+        heading: "The formula",
+        body: "Plan changes take effect immediately and are prorated by day. We take the price difference between the two plans, multiply it by the days left in the cycle, and divide by the days in the cycle.",
+      },
+      {
+        id: "held",
+        heading: "When a credit is held",
+        body: "If you downgrade while a payment is still processing, the prorated credit is held instead of posted. It stays held until support releases it, so the invoice shows the full price of the old plan.",
+      },
+      {
+        id: "upgrades",
+        heading: "Upgrading mid-cycle",
+        body: "On an upgrade you pay only the prorated difference today. Your renewal date doesn't change, and the next invoice is for the full price of the new plan.",
+      },
+    ],
   },
   {
-    id: "service-area",
-    category: "Company",
-    question: "Which areas do you serve?",
-    answer:
-      "We serve Cedar Valley, Ashford, North Ridge, Millbrook, Lake Corran and Pine Hollow. If you're just outside those areas, send us your ZIP code and we'll confirm. There's no trip charge inside our service area.",
-    keywords: ["area", "location", "zip", "city", "town", "come to", "near me", "travel", "trip charge", "distance"],
+    id: "refunds",
+    title: "Refunds, credits and duplicate charges",
+    category: "Billing",
+    updated: "Dec 2",
+    ask: "What is your refund policy?",
+    keywords: "refund policy money back credit card charged twice duplicate dispute overcharged wrong amount",
+    sections: [
+      {
+        id: "credits",
+        heading: "Account credits",
+        body: "Support can issue account credits of up to $100 per invoice without extra approval. Credits post right away and are applied automatically to your next invoice.",
+      },
+      {
+        id: "card-refunds",
+        heading: "Refunds to a card",
+        body: "Charges can be refunded to the original card within 30 days. A billing specialist reviews each one, and the bank takes 5–10 business days to show it.",
+      },
+      {
+        id: "duplicates",
+        heading: "Duplicate charges",
+        body: "If the same invoice was paid twice, the second payment is always refunded in full to the original card. Send the invoice number and the last four digits of the card.",
+      },
+    ],
   },
   {
-    id: "emergency",
-    category: "Booking & pricing",
-    question: "Do you offer emergency or same-day service?",
-    answer:
-      "Yes. Most calls booked before noon are seen the same day, and our on-call techs handle no-heat and no-cool emergencies 24/7. After-hours visits have a flat $129 dispatch fee (instead of $79), which is waived if you're a Comfort Club member.",
-    keywords: ["emergency", "urgent", "same day", "tonight", "asap", "after hours", "24/7", "weekend", "right now", "quickly"],
-    leadIntent: true,
+    id: "invoices",
+    title: "Reading and downloading your invoices",
+    category: "Billing",
+    updated: "Oct 9",
+    ask: "Where can I download my invoices?",
+    keywords: "invoice receipt download pdf vat tax id billing address email accounting",
+    sections: [
+      {
+        id: "find",
+        heading: "Find an invoice",
+        body: "Go to **Settings → Billing → Invoices**. Every invoice can be downloaded as a PDF, and account owners also get a copy by email on the renewal date.",
+      },
+      {
+        id: "details",
+        heading: "Change company details",
+        body: "Update your legal name, billing address or VAT number under **Settings → Billing → Company details**. Changes apply to future invoices. Support can reissue one from the last 90 days.",
+      },
+    ],
   },
   {
-    id: "diagnostic-fee",
-    category: "Booking & pricing",
-    question: "How much is a service call?",
-    answer:
-      "A standard diagnostic visit is $79. The technician finds the problem and gives you a flat, upfront price before any work starts. If you approve the repair, the $79 is credited toward it.",
-    keywords: ["cost", "price", "fee", "charge", "how much", "service call", "diagnostic", "visit", "estimate", "quote"],
-    leadIntent: true,
+    id: "failed-payments",
+    title: "Failed payments and updating your card",
+    category: "Billing",
+    updated: "Sep 24",
+    ask: "What happens if my payment fails?",
+    keywords: "payment failed declined card expired update card suspended past due",
+    sections: [
+      {
+        id: "retries",
+        heading: "What happens next",
+        body: "We retry a failed payment after 3, 5 and 7 days and email the account owner each time. Your workspace stays fully active for 15 days, then becomes read-only.",
+      },
+      {
+        id: "update-card",
+        heading: "Update your card",
+        body: "Add a new card under **Settings → Billing → Payment method**. Any past-due invoice is charged to it straight away.",
+      },
+    ],
   },
   {
-    id: "tune-up",
-    category: "Maintenance",
-    question: "How much is a tune-up?",
-    answer:
-      "A 21-point furnace or AC tune-up is $89 per system (new-customer price). It includes cleaning, a safety check, refrigerant or gas-pressure check, and a written report. Book in spring for AC and in fall for heating.",
-    keywords: ["tune up", "tuneup", "maintenance", "check up", "inspection", "service", "clean", "yearly", "annual", "89"],
-    leadIntent: true,
+    id: "webhook-timeouts",
+    title: "Webhook timeouts and automatic retries",
+    category: "Developers",
+    updated: "Dec 11",
+    ask: "How long do you retry failed webhooks?",
+    keywords: "webhook timeout timed out 504 retry retries backoff endpoint slow delivery failing latency events",
+    sections: [
+      {
+        id: "limit",
+        heading: "The 10-second limit",
+        body: "Your endpoint must return a `2xx` response within **10 seconds**. Anything slower is recorded as a timeout, even if your code finishes the work afterwards.",
+      },
+      {
+        id: "async",
+        heading: "Respond first, process later",
+        body: "Verify the signature, put the event on a queue and return `200` immediately. Do database writes, emails and calls to other APIs in a background worker.",
+      },
+      {
+        id: "schedule",
+        heading: "Retry schedule",
+        body: "Failed deliveries are retried 5 times: after 1 minute, 5 minutes, 30 minutes, 2 hours and 12 hours. After the last attempt the event is marked failed and kept for 30 days.",
+      },
+    ],
   },
   {
-    id: "comfort-club",
-    category: "Maintenance",
-    question: "What is the Comfort Club maintenance plan?",
-    answer:
-      "Comfort Club is $16/month. It covers two tune-ups a year (heating and cooling), priority scheduling, no after-hours dispatch fee, and 15% off repairs. You can cancel anytime.",
-    keywords: ["membership", "plan", "club", "subscription", "monthly", "member", "discount", "priority", "agreement"],
-    leadIntent: true,
+    id: "webhook-replay",
+    title: "Replaying failed webhook deliveries",
+    category: "Developers",
+    updated: "Dec 11",
+    ask: "How do I replay failed webhooks?",
+    keywords: "replay resend redeliver missed events lost webhook failed deliveries duplicate idempotent idempotency",
+    sections: [
+      {
+        id: "how",
+        heading: "Replay events",
+        body: "Failed events from the last 30 days can be replayed from **Developers → Webhooks → Failed**, or by support. Replays are sent in their original order at up to 10 per second.",
+      },
+      {
+        id: "idempotency",
+        heading: "Avoid processing twice",
+        body: "Every event has a unique `event.id` that stays the same on retries and replays. Store the IDs you've handled and skip any you've already seen.",
+      },
+    ],
   },
   {
-    id: "ac-not-cooling",
-    category: "Repairs",
-    question: "My AC is running but not cooling. What should I check?",
-    answer:
-      "First, check three things: 1) the thermostat is on COOL and set below room temperature, 2) the air filter isn't clogged, and 3) the outdoor unit is running and its breaker hasn't tripped. If it's still blowing warm air, turn the system off to protect the compressor and book a diagnostic. It's often a capacitor or low refrigerant.",
-    keywords: ["air conditioner", "warm air", "not cold", "hot", "broken", "stopped working", "blowing warm", "won't cool", "compressor", "capacitor", "refrigerant", "freon"],
-    leadIntent: true,
+    id: "webhook-signatures",
+    title: "Verifying webhook signatures",
+    category: "Developers",
+    updated: "Aug 30",
+    ask: "How do I verify a webhook signature?",
+    keywords: "signature verify hmac secret header security signing raw body",
+    sections: [
+      {
+        id: "verify",
+        heading: "Check the signature",
+        body: "Each request has a `Halden-Signature` header: an HMAC-SHA256 of the raw request body, signed with your endpoint's secret. Compute it from the raw body, before any JSON parsing.",
+      },
+    ],
   },
   {
-    id: "furnace-not-heating",
-    category: "Repairs",
-    question: "My furnace isn't heating. What can I try first?",
-    answer:
-      "Check that the thermostat is on HEAT with fresh batteries, the filter is clean, the furnace power switch (it looks like a light switch) is ON, and the gas valve is open. If the furnace still won't light or keeps shutting off, book a visit. Most no-heat calls are a dirty flame sensor or ignitor and are fixed in one trip.",
-    keywords: ["heater", "heat", "no heat", "cold", "won't turn on", "not working", "pilot", "ignitor", "flame sensor", "boiler", "blowing cold"],
-    leadIntent: true,
+    id: "rate-limits",
+    title: "API rate limits",
+    category: "Developers",
+    updated: "Nov 5",
+    ask: "What are the API rate limits?",
+    keywords: "api rate limit 429 too many requests throttle quota per second",
+    sections: [
+      {
+        id: "limits",
+        heading: "Limits by plan",
+        body: "Starter allows 10 API requests per second, Growth 50 and Enterprise 200. Above that the API returns `429` with a `Retry-After` header. Webhook deliveries don't count towards the limit.",
+      },
+    ],
   },
   {
-    id: "water-leak",
-    category: "Repairs",
-    question: "Why is water leaking from my AC or furnace?",
-    answer:
-      "Water around the indoor unit is usually a clogged condensate drain line or a frozen coil that's melting. Turn the system off, clean up the water, and check the drain pan. If it keeps leaking, book a visit so it doesn't damage your ceiling or floor.",
-    keywords: ["leak", "leaking", "water", "puddle", "drip", "dripping", "condensate", "drain", "wet"],
-    leadIntent: true,
+    id: "sso-setup",
+    title: "Set up SAML single sign-on",
+    category: "Security",
+    updated: "Dec 4",
+    ask: "How do I set up SSO?",
+    keywords: "sso saml single sign-on okta entra azure google identity provider metadata audience mismatch entity id acs url error",
+    sections: [
+      {
+        id: "values",
+        heading: "Values for your identity provider",
+        body: "Copy the **ACS URL** and **Entity ID** from **Settings → Security → SSO**. Both are unique to your workspace and case-sensitive.",
+      },
+      {
+        id: "audience",
+        heading: "Fix “audience mismatch”",
+        body: "This error means the Audience URI in your identity provider doesn't match your Entity ID exactly. The usual causes are pasting the ACS URL into the Audience field, or a trailing slash.",
+      },
+      {
+        id: "test",
+        heading: "Test before you enforce",
+        body: "Use **Test connection** to sign in as yourself first. SSO stays optional for everyone until an owner turns on enforcement, so testing can't lock anyone out.",
+      },
+    ],
   },
   {
-    id: "frozen-coil",
-    category: "Repairs",
-    question: "There's ice on my AC lines. Is that bad?",
-    answer:
-      "Yes, ice means the coil is freezing, usually from low airflow (dirty filter, closed vents) or low refrigerant. Turn the AC off and set the fan to ON for a few hours to thaw it, replace the filter, then try again. If it ices up again, you'll need a technician.",
-    keywords: ["ice", "iced", "frozen", "freezing", "frost", "coil", "lines", "evaporator"],
-    leadIntent: true,
+    id: "sso-enforce",
+    title: "Enforce SSO and passwordless sign-in",
+    category: "Security",
+    updated: "Dec 4",
+    ask: "What happens when I enforce SSO?",
+    keywords: "enforce require sso passwordless password locked out lockout recovery owner sessions rollout guide",
+    sections: [
+      {
+        id: "what-changes",
+        heading: "What changes for your team",
+        body: "Once enforced, password sign-in is turned off and people sign in through your identity provider. Existing sessions stay active until they expire, within 24 hours.",
+      },
+      {
+        id: "recovery",
+        heading: "Recovery access",
+        body: "Workspace owners keep a recovery-code sign-in, so an identity provider outage can't lock you out. Download the codes before you turn enforcement on.",
+      },
+    ],
   },
   {
-    id: "noisy",
-    category: "Repairs",
-    question: "My system is making a strange noise.",
-    answer:
-      "Squealing usually points to a motor or belt, banging or booming to delayed ignition, and rattling to a loose panel or debris in the outdoor unit. Grinding or loud banging should be checked soon. Turn the system off and book a diagnostic.",
-    keywords: ["noise", "noisy", "loud", "bang", "banging", "rattle", "squeal", "grinding", "humming", "buzzing", "clicking", "sound"],
-    leadIntent: true,
+    id: "scim",
+    title: "Provision users automatically with SCIM",
+    category: "Security",
+    updated: "Oct 21",
+    ask: "Can users be provisioned automatically?",
+    keywords: "scim provisioning deprovision automatic groups roles directory sync offboard users",
+    sections: [
+      {
+        id: "sync",
+        heading: "How sync works",
+        body: "On Enterprise, SCIM 2.0 creates, updates and deactivates users from your identity provider within about 5 minutes. Map groups to roles under **Settings → Security → Provisioning**. Turn on SSO first.",
+      },
+    ],
   },
   {
-    id: "thermostat-blank",
-    category: "Repairs",
-    question: "My thermostat screen is blank.",
-    answer:
-      "Replace the batteries first (most thermostats take AA or AAA). If it's hard-wired, check the breaker and the furnace power switch, and make sure the furnace door is fully closed, since a safety switch cuts power when it isn't. Still blank? We can diagnose it or install a new smart thermostat.",
-    keywords: ["thermostat", "blank", "screen", "display", "nest", "ecobee", "smart thermostat", "batteries", "not responding"],
-    leadIntent: true,
+    id: "security",
+    title: "Security, compliance and data residency",
+    category: "Security",
+    updated: "Nov 27",
+    ask: "Are you SOC 2 compliant?",
+    keywords: "soc 2 soc2 gdpr compliance encryption dpa data residency eu region pen test audit",
+    sections: [
+      {
+        id: "overview",
+        heading: "Overview",
+        body: "Halden is SOC 2 Type II audited every year and encrypts data in transit (TLS 1.3) and at rest (AES-256). Enterprise workspaces can choose US or EU data residency. Reports are available under NDA.",
+      },
+    ],
   },
   {
-    id: "gas-smell",
-    category: "Safety",
-    question: "I smell gas. What should I do?",
-    answer:
-      "Leave the house right away. Don't flip switches, use your phone indoors, or light anything. Once you're outside, call your gas utility's emergency line or 911. After the utility clears the home, call us 24/7 at (555) 014-2290 and we'll inspect your appliances.",
-    keywords: ["gas", "smell", "rotten egg", "sulfur", "leak", "odor", "fumes"],
-    handoff: true,
+    id: "plans",
+    title: "Compare Starter, Growth and Enterprise",
+    category: "Plans",
+    updated: "Dec 1",
+    ask: "What's included in each plan?",
+    keywords: "plan plans pricing price cost compare starter growth enterprise annual yearly monthly discount included features",
+    sections: [
+      {
+        id: "prices",
+        heading: "Prices and what's included",
+        body: "**Starter** is $49 a month with 5 seats. **Growth** is $147 a month with 20 seats, usage metering and priority support. **Enterprise** is custom-priced, with SSO, SCIM and a 1-hour response time.",
+      },
+      {
+        id: "annual",
+        heading: "Annual billing",
+        body: "Pay yearly and get two months free: Starter is $490 a year and Growth is $1,470 a year. You can switch to annual at any time, and unused days on your monthly plan are credited.",
+      },
+    ],
   },
   {
-    id: "carbon-monoxide",
-    category: "Safety",
-    question: "My carbon monoxide alarm went off.",
-    answer:
-      "Get everyone, including pets, outside into fresh air and call 911 if anyone feels dizzy, nauseous or has a headache. Don't go back in until the fire department says it's safe. Then call us 24/7 at (555) 014-2290 so a technician can check your furnace and water heater for a cracked heat exchanger or venting problem.",
-    keywords: ["carbon monoxide", "co", "alarm", "detector", "beeping", "dizzy", "headache"],
-    handoff: true,
+    id: "seats",
+    title: "Add or remove seats",
+    category: "Plans",
+    updated: "Oct 30",
+    ask: "How much are extra seats?",
+    keywords: "seat seats users teammates invite add member remove extra limit team size",
+    sections: [
+      {
+        id: "extra",
+        heading: "Extra seats",
+        body: "Extra seats are $9 a month each on Starter and $7 on Growth, prorated from the day you add them. Read-only viewers are free on every plan.",
+      },
+    ],
   },
   {
-    id: "replacement-cost",
-    category: "Installs & upgrades",
-    question: "How much does a new AC or furnace cost?",
-    answer:
-      "Typical installed ranges: a high-efficiency furnace is $4,800–$7,500, a central AC is $5,500–$9,000, and a heat pump system is $8,500–$14,000, depending on size and your ductwork. We give a free in-home estimate with three options and a fixed price, never a range on the final quote.",
-    keywords: ["replace", "replacement", "new system", "install", "installation", "new furnace", "new ac", "new air conditioner", "upgrade", "how much", "cost", "price"],
-    leadIntent: true,
+    id: "changing-plans",
+    title: "What happens to your data when you change plans",
+    category: "Plans",
+    updated: "Nov 18",
+    ask: "Will I lose data if I change plans?",
+    keywords: "downtime lose data history switch back downgrade later interruption migrate features",
+    sections: [
+      {
+        id: "upgrade",
+        heading: "When you upgrade",
+        body: "New features unlock within a minute. There is no downtime or migration, and your API keys, customers and invoices stay exactly as they are.",
+      },
+      {
+        id: "downgrade",
+        heading: "When you downgrade",
+        body: "Nothing is deleted. Usage-metering data becomes read-only on Starter, and you'll be asked to pick which 5 people keep a full seat.",
+      },
+    ],
   },
   {
-    id: "repair-or-replace",
-    category: "Installs & upgrades",
-    question: "Should I repair or replace my system?",
-    answer:
-      "A good rule of thumb: if the system is over 12–15 years old and the repair is more than about a third of the cost of a new one, replacing usually makes more sense. Our techs will show you both options in writing. We also offer free second opinions on replacement quotes from other companies.",
-    keywords: ["repair or replace", "old", "worth fixing", "age", "years old", "second opinion", "should i"],
-    leadIntent: true,
+    id: "cancel",
+    title: "Cancel or pause your subscription",
+    category: "Account",
+    updated: "Sep 12",
+    ask: "How do I cancel my subscription?",
+    keywords: "cancel cancellation pause stop subscription close account end delete leave",
+    sections: [
+      {
+        id: "cancel",
+        heading: "Cancel any time",
+        body: "An owner can cancel under **Settings → Billing → Cancel plan**. You keep access until the end of the paid period, and your data can be exported for 60 days after that.",
+      },
+      {
+        id: "pause",
+        heading: "Pause instead",
+        body: "Pausing costs $9 a month, keeps your data and API keys, and lasts up to 3 months.",
+      },
+    ],
   },
   {
-    id: "heat-pumps",
-    category: "Installs & upgrades",
-    question: "Do you install heat pumps, and are there rebates?",
-    answer:
-      "Yes, we install cold-climate heat pumps that heat efficiently down to -5°F. Many homeowners qualify for a federal tax credit and local utility rebates on qualifying systems. We'll list every rebate you're eligible for on your estimate and handle the paperwork.",
-    keywords: ["heat pump", "rebate", "tax credit", "incentive", "efficient", "electric", "energy savings", "hybrid"],
-    leadIntent: true,
+    id: "export",
+    title: "Export your data",
+    category: "Account",
+    updated: "Aug 14",
+    ask: "Can I export my data?",
+    keywords: "export csv json backup download data customers portability",
+    sections: [
+      {
+        id: "export",
+        heading: "Create an export",
+        body: "Owners can export customers, invoices and events as CSV or JSON from **Settings → Data → Export**. Large exports are emailed as a secure link that expires after 7 days.",
+      },
+    ],
   },
   {
-    id: "mini-split",
-    category: "Installs & upgrades",
-    question: "Do you install ductless mini-splits?",
-    answer:
-      "Yes. Ductless mini-splits are great for additions, garages, finished basements and older homes without ducts. Most single-room installs are done in one day.",
-    keywords: ["ductless", "mini split", "minisplit", "garage", "addition", "basement", "no ducts", "wall unit", "room"],
-    leadIntent: true,
-  },
-  {
-    id: "install-time",
-    category: "Installs & upgrades",
-    question: "How long does an installation take?",
-    answer:
-      "Most furnace or AC replacements take one day, and a full heat pump system takes one to two days. We protect your floors, haul away the old equipment, and walk you through the new thermostat before we leave.",
-    keywords: ["how long", "install time", "days", "duration", "take", "timeline"],
-  },
-  {
-    id: "financing",
-    category: "Booking & pricing",
-    question: "Do you offer financing?",
-    answer:
-      "Yes. Approved customers can choose 0% APR for 18 months or low monthly payments over 5–10 years on new systems. Applying takes about two minutes and doesn't affect your credit score to check your options.",
-    keywords: ["finance", "financing", "payment plan", "monthly payments", "credit", "apr", "afford", "loan", "pay over time"],
-    leadIntent: true,
-  },
-  {
-    id: "payment",
-    category: "Booking & pricing",
-    question: "What payment methods do you accept?",
-    answer:
-      "We accept all major credit cards, debit, ACH bank transfer and checks. Payment is due when the work is complete, and you'll get an itemized invoice by email.",
-    keywords: ["pay", "payment", "card", "credit card", "check", "cash", "invoice", "bill"],
-  },
-  {
-    id: "warranty",
-    category: "Company",
-    question: "What warranty do you offer?",
-    answer:
-      "Repairs come with a 1-year parts and labor guarantee. New installations include a 10-year parts and 10-year labor warranty when registered, plus our 100% satisfaction guarantee for the first year.",
-    keywords: ["warranty", "guarantee", "covered", "coverage", "parts", "labor", "satisfaction"],
-  },
-  {
-    id: "licensed",
-    category: "Company",
-    question: "Are your technicians licensed and insured?",
-    answer:
-      "Yes. Halden is fully licensed and insured, and every technician is background-checked, drug-tested and NATE-certified. They arrive in a marked van and you'll get their photo by text before they arrive.",
-    keywords: ["licensed", "insured", "certified", "background check", "trust", "safe", "qualified", "nate", "technician", "who"],
-  },
-  {
-    id: "brands",
-    category: "Repairs",
-    question: "What brands do you service?",
-    answer:
-      "We repair and maintain all major brands, including Carrier, Trane, Lennox, Goodman, Rheem, Daikin, Mitsubishi and more. For new installs we're a factory-authorized dealer for several of them.",
-    keywords: ["brand", "brands", "carrier", "trane", "lennox", "goodman", "rheem", "daikin", "mitsubishi", "york", "make", "model"],
-  },
-  {
-    id: "filters",
-    category: "Maintenance",
-    question: "How often should I change my air filter?",
-    answer:
-      "Every 1–3 months for standard 1-inch filters, and every 6–12 months for thicker 4–5 inch media filters. Change them more often if you have pets, allergies or recent construction dust.",
-    keywords: ["filter", "filters", "change", "replace filter", "air filter", "merv", "dust", "how often"],
-  },
-  {
-    id: "air-quality",
-    category: "Installs & upgrades",
-    question: "Can you help with allergies, dust or dry air?",
-    answer:
-      "Yes. We install whole-home air purifiers, media filters, humidifiers and dehumidifiers, and we can test your home's air quality during any visit at no extra charge.",
-    keywords: ["allergies", "allergy", "dust", "dry air", "humidity", "humidifier", "dehumidifier", "purifier", "air quality", "indoor air", "mold", "smell"],
-    leadIntent: true,
-  },
-  {
-    id: "duct-cleaning",
-    category: "Maintenance",
-    question: "Do you do duct cleaning?",
-    answer:
-      "We offer duct inspection and sealing, which usually saves more energy than cleaning alone. If the inspection shows heavy debris, mold or pests, we'll recommend and quote a full cleaning.",
-    keywords: ["duct", "ducts", "ductwork", "vent", "vents", "cleaning", "sealing", "airflow", "weak airflow"],
-    leadIntent: true,
-  },
-  {
-    id: "reschedule",
-    category: "Booking & pricing",
-    question: "How do I reschedule or cancel an appointment?",
-    answer:
-      "Reply to your confirmation text or call (555) 014-2290. There's no fee to reschedule or cancel up to 2 hours before your arrival window.",
-    keywords: ["reschedule", "cancel", "change appointment", "move appointment", "different time", "appointment"],
-  },
-  {
-    id: "visit-expect",
-    category: "Booking & pricing",
-    question: "What happens during a service visit?",
-    answer:
-      "You'll get a 2-hour arrival window, then a text with your technician's photo when they're on the way. They'll diagnose the problem, explain it in plain English, and give you a flat price before starting. Most repairs are finished the same visit because our vans carry common parts.",
-    keywords: ["what to expect", "visit", "appointment", "arrival window", "how does it work", "process", "first time"],
-  },
-  {
-    id: "booking",
-    category: "Booking & pricing",
-    question: "How do I book an appointment?",
-    answer:
-      "You can book right here in the chat: just leave your name, email and what you need, and our dispatcher will confirm a time within 15 minutes during business hours. You can also call (555) 014-2290.",
-    keywords: ["book", "booking", "schedule", "appointment", "come out", "send someone", "technician", "visit", "set up", "reserve", "quote", "estimate"],
-    leadIntent: true,
+    id: "support",
+    title: "Support hours and response times",
+    category: "Account",
+    updated: "Dec 1",
+    ask: "What are your support hours?",
+    keywords: "support hours response time sla contact weekend phone email open priority",
+    sections: [
+      {
+        id: "times",
+        heading: "Response times",
+        body: "Specialists are online Mon–Fri, 6am–8pm ET. First replies take up to 1 business day on Starter, 4 hours on Growth and 1 hour on Enterprise, where urgent issues are covered 24/7.",
+      },
+    ],
   },
 ];
 
-/** Shown as quick-reply chips before the first message. */
-export const starterQuestions = [
-  "My AC is blowing warm air",
-  "How much is a service call?",
-  "Do you offer financing?",
-  "Book a $89 tune-up",
-];
+export const articleById = new Map(articles.map((a) => [a.id, a]));

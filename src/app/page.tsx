@@ -1,5 +1,5 @@
-import { Workbench } from "@/components/workbench/Workbench";
+import { StoreFront } from "@/components/store/StoreFront";
 
-export default function Home() {
-  return <Workbench />;
+export default function Page() {
+  return <StoreFront />;
 }

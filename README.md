@@ -1,83 +1,35 @@
 # AI Customer Support Chatbot
 
-**An AI support workbench that answers from your knowledge base, shows its sources, asks before it acts, and hands off to a person with the full story.**
+**A friendly support chat that answers customers instantly, handles refunds, deliveries and returns in one tap, and passes the conversation to your team when a person is needed.**
 
 ### [Open the live demo → kenneth-ai-chatbot.vercel.app](https://kenneth-ai-chatbot.vercel.app)
 
-Designed and built by **Kenneth Sabangan**. No sign-up or API key needed: pick a customer issue and the conversation starts.
+![Customer Chat: a home-goods store with the chat window open and a one-tap refund](docs/screenshot-desktop.jpg)
 
-![Desktop workbench: customer issues on the left, a billing conversation with an approval card in the center, confidence and sources on the right](docs/screenshot-desktop.jpg)
+![Team Inbox: conversation list, thread with a handoff note, and customer details](docs/screenshot-inbox.jpg)
 
-<img src="docs/screenshot-mobile.jpg" alt="Mobile view with Issues, Chat and Sources tabs" width="300">
+![Help Center: search and four article collections](docs/screenshot-help-center.jpg)
 
-## Why it's built this way
-
-Most support bots fail in the same three places: they make things up, they act without permission, and they make customers repeat themselves to a person. This one is designed around those failures.
-
-- **Every answer can be checked.** Click a citation and the exact passage is highlighted in the source article, next to its match score.
-- **Nothing happens without approval.** Credits, replays and upgrades appear as a card with the details. Only the newest card can be approved, so an action can't run twice.
-- **It says when it doesn't know.** Below a confidence threshold, the assistant offers a specialist instead of guessing.
-- **Handoffs carry the context.** The ticket includes a summary, account facts, what was already tried and a suggested next step, all reviewable before it's sent.
+<img src="docs/screenshot-mobile.jpg" alt="The chat on a phone, full screen" width="300">
 
 ## Features
 
-| Area | What it does |
+| View | What you can do |
 | --- | --- |
-| **Four customer scenarios** | Billing dispute, webhook timeout, Enterprise SSO setup and plan upgrade. One tap starts each, with its own account data and follow-ups |
-| **Streaming chat** | Markdown, tables, code, inline citations, suggested replies and a stop button |
-| **Action cards** | Issue a $49 prorated credit, replay failed webhooks, send the SSO guide, upgrade a plan or escalate |
-| **Source inspector** | Rewritten search query, matched articles with relevance scores, confidence, estimated resolution time and cost saved |
-| **Human handoff** | Structured ticket preview with priority, team, notes and copy as Markdown |
-| **Responsive** | Three panes on desktop, with a collapsible inspector. Tabs on mobile, with no sideways scrolling |
-| **WhatsApp webhook** | `/api/whatsapp` answers WhatsApp Business messages from the same knowledge base |
+| **Customer Chat** | Open the chat on a store website and ask a question. Approve a refund, track a package, change a delivery address or make a return label without leaving the conversation |
+| **Team Inbox** | Read, search, assign, close and reopen conversations. Reply to the customer or leave a note only the team can see |
+| **Help Center** | Search 12 articles in four collections, then start a chat if you're still stuck |
+| **Reports** | See conversations handled, how many the assistant resolved, time saved and customer rating for 7, 30 or 90 days |
 
-## Architecture
+**The views are connected.** Select "Talk to a person" in the chat and the conversation moves to the Team Inbox as "Waiting for you", with a note about what's already been done. Reply there and your message appears in the customer's chat.
 
-```mermaid
-flowchart LR
-  UI["Workbench<br/>chat, inspector, handoff"] -->|messages + scenario| API["/api/chat"]
-  WA["WhatsApp Cloud API"] --> WH["/api/whatsapp"]
-  API --> P["Planner<br/>intent, query rewrite, action"]
-  WH --> P
-  P --> R["Retrieval<br/>BM25 per section"]
-  R --> KB[("Knowledge base<br/>18 articles")]
-  P --> G{"Model key set?"}
-  G -->|yes| LLM["Claude Haiku 5.5<br/>grounded in sources"]
-  G -->|no| SIM["Reviewed answer<br/>streamed"]
-  LLM -.->|error, timeout or dropped stream| SIM
-  LLM --> UI
-  SIM --> UI
-  UI -->|escalate| T["/api/tickets<br/>handoff summary"]
-```
-
-**The planner decides and the model writes.** Retrieval, confidence, citations and the proposed action are computed in code before any model call. The model only words the reply, using numbered excerpts and a reviewed answer. Its output can't trigger an action.
-
-**It keeps answering when things break:**
-
-1. **Live:** the model streams a grounded reply.
-2. **Model unavailable** (bad key, outage, no first token within 12 seconds, or a stream that drops halfway): the server streams the reviewed answer.
-3. **Server unreachable:** the same planner runs in the browser.
-
-### Where things are
-
-| Piece | File |
-| --- | --- |
-| Knowledge base | `src/lib/knowledge-base.ts` |
-| Section-level BM25 retrieval | `src/lib/retrieval.ts` |
-| Scenarios and reviewed answers | `src/lib/scenarios.ts` |
-| Planner and system prompt | `src/lib/responder.ts` |
-| Action definitions | `src/lib/actions.ts` |
-| Handoff ticket | `src/lib/ticket.ts` |
-| Model selection | `src/lib/ai-config.ts` |
-| Conversation state and streaming | `src/components/workbench/useConversation.ts` |
-| Interface | `src/components/workbench/` |
+**Nothing happens without the customer's OK.** The assistant can only suggest an action. Refunds, address changes and returns need a tap, and each one can only be approved once.
 
 ## Tech stack
 
 - **Next.js 16** (App Router), **React 19** and **TypeScript**
-- **Tailwind CSS 4** and Lucide icons
-- **Vercel AI SDK 7** with Claude Haiku 5.5 by default. OpenAI and Vercel AI Gateway also work
-- **Zod** validation on the chat and ticket endpoints
+- **Tailwind CSS 4**, **Motion** (Framer Motion) and Lucide icons
+- **Vercel AI SDK 7** with Claude, OpenAI or Vercel AI Gateway (optional)
 
 ## Run it locally
 
@@ -95,9 +47,9 @@ cd ai-customer-support-chatbot && npm install
 npm run dev
 ```
 
-Open http://localhost:3000. Without a key, the badge in the header says **Simulated**.
+Open http://localhost:3000. Everything works without a key.
 
-To use a live model, copy the example file and add one key:
+With a key, a model writes the answers to questions outside the main tasks, using only the Help Center articles. To turn that on, copy the example file and add one key:
 
 ```bash
 cp .env.example .env.local
@@ -106,23 +58,27 @@ cp .env.example .env.local
 | Variable | Purpose |
 | --- | --- |
 | `ANTHROPIC_API_KEY` | Claude, directly from Anthropic |
-| `AI_GATEWAY_API_KEY` | Claude through Vercel AI Gateway. Takes priority if several keys are set |
+| `AI_GATEWAY_API_KEY` | Vercel AI Gateway. Takes priority if several keys are set |
 | `OPENAI_API_KEY` | OpenAI, used when neither key above is set |
 | `CHAT_MODEL` | Optional model override |
-| `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Optional. Without them, the webhook returns a dry-run reply |
+| `WHATSAPP_VERIFY_TOKEN`, `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` | Optional. Lets `/api/whatsapp` answer WhatsApp messages from the same articles |
 
-Check the code before pushing:
+## Where things are
 
-```bash
-npm run lint && npm run build
-```
+| Piece | Location |
+| --- | --- |
+| What the assistant says and offers | `src/lib/assistant.ts` |
+| Conversations shared by the chat and the Inbox | `src/lib/store.ts` |
+| Help Center articles | `src/data/articles.ts` |
+| Chat window | `src/components/messenger/` |
+| Team Inbox | `src/components/inbox/` |
 
-## What's real and what's simulated
+## About the demo
 
-Halden, its customers and its prices are fictional. Retrieval, relevance scores, streaming and ticket generation run for real. Actions change nothing outside the demo, and tickets aren't sent to a helpdesk. Confidence is a retrieval score, not a measured accuracy rate. Time and cost savings are estimates based on a $45 agent hour and typical handling times, set in `src/lib/metrics.ts`.
+Halden, its customers, team and orders are fictional, and the report figures are sample data. No real payments, emails or deliveries are involved. Conversations live in the browser tab and reset when you refresh. Photos are from [Unsplash](https://unsplash.com).
 
-To adapt it to a real business, replace the knowledge base and scenarios, connect the actions to your billing or product API, and forward `/api/tickets` to your helpdesk.
+To use it for a real business, replace the articles and connect the actions and conversations to your store and database.
 
 ---
 
-Built by **Kenneth Sabangan** · [GitHub](https://github.com/kennysabangan) · [hello@scalesolving.com](mailto:hello@scalesolving.com)
+Built by **Kenneth Sabangan** · ScaleSolving LLC · [hello@scalesolving.com](mailto:hello@scalesolving.com)

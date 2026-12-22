@@ -1,9 +1,8 @@
-import { generateText } from "ai";
-import { getModel, providerOptions } from "@/lib/ai-config";
-import { buildSystemPrompt, planReply } from "@/lib/responder";
+import { bestArticle } from "@/data/articles";
+import { writeReply } from "@/lib/ai-config";
 
 /**
- * WhatsApp Cloud API webhook: the same knowledge base and reply logic as the web workbench.
+ * WhatsApp Cloud API webhook: answers from the same Help Center as the Messenger.
  *
  *   WHATSAPP_VERIFY_TOKEN     token you enter in the Meta developer console (webhook verification)
  *   WHATSAPP_TOKEN            permanent access token (to send replies)
@@ -39,31 +38,15 @@ export async function POST(req: Request) {
   const text = message?.type === "text" ? message.text?.body?.slice(0, 1500) : undefined;
   if (!message?.from || !text) return Response.json({ ok: true, ignored: true });
 
-  const plan = planReply([{ role: "user", content: text }]);
-  let reply = plan.text;
-  const selected = getModel();
-  if (selected) {
-    try {
-      const result = await generateText({
-        model: selected.model,
-        instructions: buildSystemPrompt(plan),
-        prompt: text,
-        maxOutputTokens: 4000,
-        providerOptions,
-      });
-      if (result.text.trim()) reply = result.text.trim();
-    } catch (error) {
-      console.error("[whatsapp] model error, using reviewed answer:", error);
-    }
-  }
-  // WhatsApp has its own bold syntax and no citation chips.
-  reply = reply.replace(/\s?\[\d+\]/g, "").replace(/\*\*/g, "*");
-  if (plan.meta.action === "escalate") reply += "\n\nReply HUMAN and a specialist will take over this chat.";
+  const reply =
+    (await writeReply([{ role: "user", content: text }])) ??
+    bestArticle(text)?.answer ??
+    "I'm not sure about that one. Reply PERSON and someone on our team will help you here.";
 
   const token = process.env.WHATSAPP_TOKEN;
   const phoneId = process.env.WHATSAPP_PHONE_NUMBER_ID;
   if (!token || !phoneId) {
-    return Response.json({ ok: true, dryRun: true, to: message.from, reply, sources: plan.meta.sources });
+    return Response.json({ ok: true, dryRun: true, to: message.from, reply });
   }
 
   const res = await fetch(`https://graph.facebook.com/v21.0/${phoneId}/messages`, {

@@ -28,7 +28,7 @@ export function ConversationView({ conversation: c, reading, onBack }: { convers
       <section aria-label={`Conversation with ${person.name}`} className="flex min-w-0 flex-1 flex-col">
         <header className="flex min-h-[60px] shrink-0 items-center gap-2 border-b border-line px-2 md:px-4">
           <button type="button" aria-label="Back to conversations" onClick={onBack} className="flex size-10 shrink-0 items-center justify-center rounded-lg hover:bg-soft md:hidden">
-            <ArrowLeft size={20} />
+            <ArrowLeft size={18} />
           </button>
           <div className="min-w-0 flex-1">
             <h2 className="truncate text-base leading-5 font-semibold">{person.name}</h2>
@@ -43,10 +43,10 @@ export function ConversationView({ conversation: c, reading, onBack }: { convers
             <button type="button" onClick={() => reopenConversation(c.id)} className={outline}>Reopen</button>
           )}
           <button type="button" aria-label={pinned ? "Hide customer details" : "Show customer details"} aria-pressed={pinned} onClick={() => setPinned(!pinned)} className={`hidden size-9 shrink-0 items-center justify-center rounded-lg hover:bg-soft xl:flex ${pinned ? "text-blue" : "text-body"}`}>
-            <Info size={19} />
+            <Info size={18} />
           </button>
           <button type="button" aria-label="Show customer details" onClick={() => setOver(true)} className="flex size-9 shrink-0 items-center justify-center rounded-lg text-body hover:bg-soft xl:hidden">
-            <Info size={19} />
+            <Info size={18} />
           </button>
         </header>
 
@@ -68,11 +68,11 @@ export function ConversationView({ conversation: c, reading, onBack }: { convers
         {over && (
           <div className="absolute inset-0 z-10 xl:hidden">
             <motion.button type="button" aria-label="Close details" tabIndex={-1} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setOver(false)} className="absolute inset-0 cursor-default bg-ink/20" />
-            <motion.aside aria-label="Customer details" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 380, damping: 38 }} className="pane absolute inset-y-0 right-0 w-full border-l border-line bg-white md:w-[300px]">
+            <motion.aside aria-label="Customer details" initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ duration: 0.2, ease: "easeOut" }} className="pane absolute inset-y-0 right-0 w-full border-l border-line bg-white md:w-[300px]">
               <div className="flex h-[60px] items-center gap-1 border-b border-line px-2">
                 <button type="button" autoFocus aria-label="Back to conversation" onClick={() => setOver(false)} className="flex size-10 items-center justify-center rounded-lg hover:bg-soft">
-                  <ArrowLeft size={20} className="md:hidden" />
-                  <X size={20} className="hidden md:block" />
+                  <ArrowLeft size={18} className="md:hidden" />
+                  <X size={18} className="hidden md:block" />
                 </button>
                 <span className="text-base font-semibold">Details</span>
               </div>
@@ -105,7 +105,7 @@ function AssignMenu({ conversation: c }: { conversation: Conversation }) {
       <button type="button" aria-expanded={open} aria-label={c.assignee ? `Assigned to ${teammate(c.assignee).name}. Change` : "Assign"} onClick={() => setOpen(!open)} className={outline}>
         {c.assignee ? <Avatar src={teammate(c.assignee).photo} name="" size={20} /> : <UserRoundPlus size={16} aria-hidden />}
         <span className="hidden sm:inline">Assign</span>
-        <ChevronDown size={14} className="text-muted" aria-hidden />
+        <ChevronDown size={16} className="text-muted" aria-hidden />
       </button>
       <AnimatePresence>
         {open && (
@@ -165,7 +165,7 @@ function TeamComposer({ conversation: c, name }: { conversation: Conversation; n
           className="field-sizing-content block max-h-40 min-h-[52px] w-full resize-none bg-transparent px-3.5 pt-2.5 text-base leading-5 placeholder:text-muted md:text-sm md:leading-5"
         />
         <div className="flex justify-end p-2">
-          <button type="button" disabled={!ready} onClick={send} className={`flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors ${ready ? "bg-blue text-white hover:bg-blue-deep" : note ? "bg-ink/5 text-muted" : "bg-soft text-muted"}`}>
+          <button type="button" disabled={!ready} onClick={send} className={`flex h-9 items-center gap-1.5 rounded-lg px-3.5 text-sm font-semibold transition-colors ${ready ? "bg-blue text-white hover:bg-blue-deep" : note ? "bg-ink/5 text-muted" : "bg-fill text-muted"}`}>
             {note ? "Add note" : "Send"} <ArrowUp size={16} aria-hidden />
           </button>
         </div>
@@ -180,10 +180,10 @@ function Details({ conversation: c }: { conversation: Conversation }) {
   const facts = [
     ["Started", c.started],
     ["Channel", "Chat"],
-    ["Handled by", handler ? `AI Assistant → ${handler}` : c.handedOff ? "AI Assistant → Team" : "AI Assistant"],
+    ["Handled by", handler ? `AI Assistant, then ${handler}` : c.handedOff ? "AI Assistant, then team" : "AI Assistant"],
   ];
   return (
-    <div className="divide-y divide-hair">
+    <div className="divide-y divide-line">
       <div className="p-5">
         <Avatar src={person.photo} name={person.name} size={64} />
         <h3 className="mt-3 text-base font-semibold">{person.name}</h3>
@@ -202,7 +202,10 @@ function Details({ conversation: c }: { conversation: Conversation }) {
                 <span className="min-w-0">{o.item}</span>
                 <span className="shrink-0 tabular-nums">{o.total}</span>
               </div>
-              <p className="mt-0.5 text-[13px] text-muted">#{o.number} · {o.status}</p>
+              <div className="mt-0.5 flex justify-between gap-3 text-[13px] text-muted">
+                <span>#{o.number}</span>
+                <span>{o.status}</span>
+              </div>
             </li>
           ))}
         </ul>

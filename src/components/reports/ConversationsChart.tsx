@@ -1,6 +1,5 @@
 "use client";
 
-import { motion } from "motion/react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Report } from "@/data/reports";
 
@@ -42,7 +41,8 @@ export function ConversationsChart({ report }: { report: Report }) {
     return d.toLocaleDateString("en-US", long ? { weekday: "short", month: "short", day: "numeric" } : { month: "short", day: "numeric" });
   };
 
-  const labels = Math.min(days.length, width < 420 ? 3 : 5);
+  // 7 days divide evenly into 4 labels, the longer ranges into 3 or 5.
+  const labels = days.length === 7 ? 4 : width < 420 ? 3 : 5;
   const ticks = Array.from({ length: labels }, (_, i) => Math.round((i * (days.length - 1)) / (labels - 1)));
   const at = (clientX: number) => {
     const left = clientX - box.current!.getBoundingClientRect().left - PAD.left;
@@ -84,16 +84,16 @@ export function ConversationsChart({ report }: { report: Report }) {
           <svg width={width} height={HEIGHT} aria-hidden className="absolute inset-0">
             {Array.from({ length: top / step + 1 }, (_, i) => i * step).map((n) => (
               <g key={n}>
-                <line x1={PAD.left} x2={width - PAD.right} y1={y(n)} y2={y(n)} stroke="#ececea" />
-                <text x={PAD.left - 10} y={y(n) + 4} textAnchor="end" className="fill-muted text-[11px] tabular-nums">{n}</text>
+                <line x1={PAD.left} x2={width - PAD.right} y1={y(n)} y2={y(n)} stroke="#e5e7eb" />
+                <text x={PAD.left - 10} y={y(n) + 4} textAnchor="end" className="fill-muted text-xs tabular-nums">{n}</text>
               </g>
             ))}
             {ticks.map((i, n) => (
-              <text key={i} x={x(i)} y={HEIGHT - 6} textAnchor={n === 0 ? "start" : n === labels - 1 ? "end" : "middle"} className="fill-muted text-[11px]">{date(i)}</text>
+              <text key={i} x={x(i)} y={HEIGHT - 6} textAnchor={n === 0 ? "start" : n === labels - 1 ? "end" : "middle"} className="fill-muted text-xs">{date(i)}</text>
             ))}
             {hover !== null && <line x1={x(hover)} x2={x(hover)} y1={PAD.top} y2={HEIGHT - PAD.bottom} stroke="#d1d5db" />}
             {SERIES.map((s) => (
-              <motion.path key={s.key} d={line(s.key)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" initial={{ pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.8, ease: "easeInOut" }} />
+              <path key={s.key} d={line(s.key)} fill="none" stroke={s.color} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             ))}
             {hover !== null && SERIES.map((s) => <circle key={s.key} cx={x(hover)} cy={y(days[hover][s.key])} r={4.5} fill={s.color} stroke="#fff" strokeWidth={2} />)}
           </svg>

@@ -257,7 +257,7 @@ export function preview(c: Conversation) {
   const m = lastSpoken(c);
   if (!m) return c.title;
   if (m.image && !m.text) return "Sent a photo";
-  if (m.card) return { refund: "Refund $49.00 to your card", order: "Order #4821 · Out for delivery", address: "Update delivery address", return: "Start a return" }[m.card.kind];
+  if (m.card) return { refund: "Refund $49.00 to your card", order: "Order #4821 is out for delivery", address: "Update delivery address", return: "Start a return" }[m.card.kind];
   return m.text ?? c.title;
 }
 
@@ -271,7 +271,7 @@ export function label(c: Conversation): { text: string; tone: Tone } {
   if (!c.handedOff) return { text: "Chatting with AI", tone: "quiet" };
   if (lastSpoken(c)?.from === "agent") return { text: "Waiting for customer", tone: "quiet" };
   if (c.assignee && c.assignee !== ME) return { text: `Waiting for ${firstName(teammate(c.assignee).name)}`, tone: "quiet" };
-  return { text: "Waiting for you", tone: "waiting" };
+  return { text: c.assignee ? "Waiting for you" : "Not assigned yet", tone: "waiting" };
 }
 
 export const waitingCount = (s: State) => s.conversations.filter((c) => c.unreadByTeam && c.status === "open").length;

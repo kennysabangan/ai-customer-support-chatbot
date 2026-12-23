@@ -17,7 +17,7 @@ export function HelpCenter() {
   return (
     <div className="view">
       <main className="min-h-[calc(100dvh-var(--bar)-120px)]">
-        <div className="border-b border-hair bg-soft px-5 py-10 md:py-14">
+        <div className="border-b border-line bg-soft px-5 py-10 md:py-14">
           <div className="mx-auto max-w-[640px] text-center">
             <h1 className="text-[26px] font-semibold tracking-[-0.02em] md:text-[32px]">How can we help?</h1>
             <div className="field-within relative mt-6 rounded-[10px] border border-line bg-white shadow-card">
@@ -47,7 +47,7 @@ export function HelpCenter() {
               {results.length ? `${results.length} ${results.length === 1 ? "article" : "articles"} for “${query.trim()}”` : `Nothing found for “${query.trim()}”`}
             </h2>
             {results.length ? (
-              <ul className="mt-3 divide-y divide-hair border-y border-hair">
+              <ul className="mt-3 divide-y divide-line border-y border-line">
                 {results.map((a) => (
                   <li key={a.slug}>
                     <Link href={`/help/${a.slug}`} className="group block py-4">
@@ -68,19 +68,17 @@ export function HelpCenter() {
             )}
           </section>
         ) : (
-          <section aria-label="Collections" className="mx-auto grid max-w-[960px] gap-5 px-5 py-10 md:grid-cols-2 md:py-12">
+          <section aria-label="Collections" className="mx-auto grid max-w-[960px] gap-x-14 gap-y-10 px-5 py-10 md:grid-cols-2 md:gap-y-12 md:py-12">
             {collections.map((c) => {
               const Icon = ICONS[c.id];
               return (
-                <div key={c.id} id={c.id} className="rounded-xl border border-line bg-white p-5 shadow-card md:p-6">
-                  <div className="flex items-start gap-4">
-                    <Icon size={24} strokeWidth={1.75} className="mt-0.5 shrink-0 text-blue" aria-hidden />
-                    <div>
-                      <h2 className="text-base font-semibold">{c.title}</h2>
-                      <p className="mt-0.5 text-sm text-muted">{c.description}</p>
-                    </div>
-                  </div>
-                  <ul className="mt-4 divide-y divide-hair border-t border-hair">
+                <div key={c.id} id={c.id}>
+                  <h2 className="flex items-center gap-2 text-base font-semibold">
+                    <Icon size={18} className="shrink-0 text-blue" aria-hidden />
+                    {c.title}
+                  </h2>
+                  <p className="mt-1 text-sm text-muted">{c.description}</p>
+                  <ul className="mt-4 divide-y divide-line border-y border-line">
                     {c.articles.map((a) => (
                       <li key={a.slug}>
                         <Link href={`/help/${a.slug}`} className="flex items-center justify-between gap-3 py-3 text-[15px] transition-colors hover:text-blue">

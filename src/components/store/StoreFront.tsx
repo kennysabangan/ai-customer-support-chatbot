@@ -20,10 +20,10 @@ export function StoreFront() {
       <div className="mx-auto max-w-[1360px] px-5 lg:px-8">
         <div className="flex h-16 items-center gap-6 md:gap-10">
           <span className="text-xl font-bold tracking-[-0.03em]">halden</span>
-          <nav aria-label="Store" className="flex gap-5 text-sm font-medium text-body md:gap-7">
-            <a href="#shop" className="hover:text-ink">Shop</a>
-            <a href="#orders" className="hover:text-ink">Orders</a>
-            <Link href="/help" onClick={closeMessenger} className="hover:text-ink">Help</Link>
+          <nav aria-label="Store" className="flex gap-5 text-sm font-medium text-body max-md:-mx-2.5 max-md:gap-0 md:gap-7">
+            <a href="#shop" className="flex items-center hover:text-ink max-md:min-h-11 max-md:px-2.5">Shop</a>
+            <a href="#orders" className="flex items-center hover:text-ink max-md:min-h-11 max-md:px-2.5">Orders</a>
+            <Link href="/help" onClick={closeMessenger} className="flex items-center hover:text-ink max-md:min-h-11 max-md:px-2.5">Help</Link>
           </nav>
         </div>
       </div>
@@ -44,16 +44,13 @@ export function StoreFront() {
           <p className="mt-3 max-w-[52ch] text-base leading-relaxed text-body">
             Lamps, ceramics and furniture made to last. Free delivery over $50 and 30 days to change your mind.
           </p>
-          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
-            <a href="#shop" className="rounded-lg bg-ink px-5 py-2.5 text-sm font-semibold text-white transition-opacity hover:opacity-85">
+          <div className="mt-6 flex flex-wrap gap-3">
+            <a href="#shop" className="flex h-11 items-center rounded-lg bg-ink px-5 text-sm font-semibold text-white transition-opacity hover:opacity-85">
               Shop new arrivals
             </a>
-            <p className="text-sm text-body">
-              Need help with an order?{" "}
-              <button type="button" onClick={() => openMessenger({ name: "home" })} className="font-medium text-blue hover:underline">
-                Chat with us
-              </button>
-            </p>
+            <button type="button" onClick={() => openMessenger({ name: "home" })} className="h-11 rounded-lg border border-control bg-white px-5 text-sm font-semibold transition-colors hover:bg-soft">
+              Chat with us
+            </button>
           </div>
         </div>
       </section>

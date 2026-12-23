@@ -1,6 +1,6 @@
 "use client";
 
-import { Check, ChevronDown, CreditCard, MapPin, Package, Undo2, type LucideIcon } from "lucide-react";
+import { ChevronDown, CircleCheck, CreditCard, MapPin, Package, Undo2, type LucideIcon } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useId, useState } from "react";
 import type { Address, Card } from "@/lib/types";
@@ -13,7 +13,7 @@ interface Props<K extends Card["kind"] = Card["kind"]> {
 
 export function ActionCard({ card, onChange }: { card: Card; onChange?: (card: Card) => void }) {
   return (
-    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.25 }} className="w-full rounded-xl border border-line bg-white p-4 text-ink">
+    <motion.div initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.2 }} className="w-full rounded-xl border border-line bg-white p-4 text-ink">
       {card.kind === "refund" && <Refund card={card} onChange={onChange} />}
       {card.kind === "order" && <Order card={card} onChange={onChange} />}
       {card.kind === "address" && <AddressForm card={card} onChange={onChange} />}
@@ -25,7 +25,7 @@ export function ActionCard({ card, onChange }: { card: Card; onChange?: (card: C
 function Title({ Icon, title, children }: { Icon: LucideIcon; title: string; children: React.ReactNode }) {
   return (
     <div className="flex gap-3">
-      <Icon size={20} strokeWidth={1.9} className="mt-px shrink-0 text-blue" aria-hidden />
+      <Icon size={18} className="mt-px shrink-0 text-blue" aria-hidden />
       <div className="min-w-0">
         <p className="text-sm leading-5 font-semibold">{title}</p>
         <p className="mt-0.5 text-[13px] leading-[1.4] text-muted">{children}</p>
@@ -34,21 +34,19 @@ function Title({ Icon, title, children }: { Icon: LucideIcon; title: string; chi
   );
 }
 
-const primary = "h-10 w-full rounded-lg bg-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-deep";
+const primary = "h-11 md:h-10 w-full rounded-lg bg-blue px-4 text-sm font-semibold text-white transition-colors hover:bg-blue-deep";
 
 /** The button and its green confirmation share one spot, so approving feels like one motion. */
 function Outcome({ done, message, children }: { done: boolean; message: string; children: React.ReactNode }) {
   return (
     <AnimatePresence mode="wait" initial={false}>
       {done ? (
-        <motion.div key="done" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ type: "spring", stiffness: 380, damping: 30 }} role="status" className="mt-3.5 flex gap-2.5 rounded-lg bg-success-tint p-3 text-[13px] leading-[1.4] font-medium text-success">
-          <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: "spring", stiffness: 420, damping: 18, delay: 0.08 }} className="flex size-[18px] shrink-0 items-center justify-center rounded-full bg-success text-white">
-            <Check size={12} strokeWidth={3.5} aria-hidden />
-          </motion.span>
+        <motion.div key="done" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.2 }} role="status" className="mt-3.5 flex gap-2 rounded-lg bg-success-tint p-3 text-[13px] leading-[1.4] font-medium text-success">
+          <CircleCheck size={18} className="shrink-0" aria-hidden />
           <span>{message}</span>
         </motion.div>
       ) : (
-        <motion.div key="todo" exit={{ opacity: 0, scale: 0.98 }} transition={{ duration: 0.12 }} className="mt-3.5">
+        <motion.div key="todo" exit={{ opacity: 0 }} transition={{ duration: 0.15 }} className="mt-3.5">
           {children}
         </motion.div>
       )}
@@ -61,8 +59,8 @@ const Waiting = ({ children }: { children: React.ReactNode }) => <p className="r
 function Refund({ card, onChange }: Props<"refund">) {
   return (
     <>
-      <Title Icon={CreditCard} title="Refund $49.00 to your card">Arrives in 3–5 business days</Title>
-      <Outcome done={card.status === "done"} message="Refund approved. You'll see $49.00 back in 3–5 business days.">
+      <Title Icon={CreditCard} title="Refund $49.00 to your card">Arrives in 3 to 5 business days</Title>
+      <Outcome done={card.status === "done"} message="Refund approved. You'll see $49.00 back in 3 to 5 business days.">
         {card.status === "dismissed" ? (
           <Waiting>Not now. Nothing has been refunded.</Waiting>
         ) : onChange ? (
@@ -91,7 +89,7 @@ function Order({ card, onChange }: Props<"order">) {
   const id = useId();
   return (
     <>
-      <Title Icon={Package} title="Order #4821 · Out for delivery">Arriving today by 6 PM</Title>
+      <Title Icon={Package} title="Order #4821 is out for delivery">Arriving today by 6 PM</Title>
       <button
         type="button"
         aria-expanded={open}
@@ -107,7 +105,7 @@ function Order({ card, onChange }: Props<"order">) {
       </button>
       <AnimatePresence initial={false}>
         {open && (
-          <motion.div id={id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.25, ease: "easeOut" }} className="overflow-hidden">
+          <motion.div id={id} initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={{ duration: 0.2, ease: "easeOut" }} className="overflow-hidden">
             <ol className="pt-4 pl-1">
               {STEPS.map((s, i) => (
                 <li key={s.label} className="relative flex gap-3 pb-4 last:pb-0">
@@ -141,7 +139,7 @@ function AddressForm({ card, onChange }: Props<"address">) {
   const saved = card.address;
   return (
     <>
-      <Title Icon={MapPin} title="Update delivery address">Order #4836 · Being packed</Title>
+      <Title Icon={MapPin} title="Update delivery address">Order #4836, being packed</Title>
       <Outcome done={card.status === "done"} message={`Address saved. We'll deliver to ${saved.street}, ${saved.city}, ${saved.state} ${saved.zip}.`}>
         {onChange ? (
           <form
@@ -192,7 +190,7 @@ function Return({ card, onChange }: Props<"return">) {
   const bad = tried && !reason;
   return (
     <>
-      <Title Icon={Undo2} title="Start a return">Stoneware cup set · Order #4790</Title>
+      <Title Icon={Undo2} title="Start a return">Stoneware cup set, order #4790</Title>
       <Outcome done={card.status === "done"} message="Return label created. We've emailed it to you, ready to print.">
         {onChange ? (
           <div className="space-y-3">

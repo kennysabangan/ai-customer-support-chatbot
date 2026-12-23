@@ -2,7 +2,7 @@
 
 **A friendly support chat that answers customers instantly, handles refunds, deliveries and returns in one tap, and passes the conversation to your team when a person is needed.**
 
-### [Open the live demo → kenneth-ai-chatbot.vercel.app](https://kenneth-ai-chatbot.vercel.app)
+### [Open the live demo at kenneth-ai-chatbot.vercel.app](https://kenneth-ai-chatbot.vercel.app)
 
 ![Customer Chat: a home-goods store with the chat window open and a one-tap refund](docs/screenshot-desktop.jpg)
 
@@ -72,6 +72,7 @@ cp .env.example .env.local
 | Help Center articles | `src/data/articles.ts` |
 | Chat window | `src/components/messenger/` |
 | Team Inbox | `src/components/inbox/` |
+| Every screen and state, with screenshots | [`docs/SCREEN_MAP.md`](docs/SCREEN_MAP.md) |
 
 ## About the demo
 
@@ -81,4 +82,4 @@ To use it for a real business, replace the articles and connect the actions and 
 
 ---
 
-Built by **Kenneth Sabangan** · ScaleSolving LLC · [hello@scalesolving.com](mailto:hello@scalesolving.com)
+Built by **Kenneth Sabangan**, ScaleSolving LLC. Email [hello@scalesolving.com](mailto:hello@scalesolving.com)

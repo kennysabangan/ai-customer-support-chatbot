@@ -71,7 +71,7 @@ export const collections: Collection[] = [
   {
     id: "returns",
     title: "Returns & refunds",
-    description: "Send something back or get your money",
+    description: "Send something back or get a refund",
     articles: [
       {
         slug: "return-an-item",
@@ -142,7 +142,7 @@ export const collections: Collection[] = [
           "You can pay with any of these:",
           { list: ["Visa, Mastercard and American Express", "Apple Pay and Google Pay", "PayPal", "Halden gift cards"] },
           { heading: "When you'll be charged" },
-          "We take payment when you place your order. For made-to-order furniture, you pay half now and half before delivery.",
+          "We take payment when you place your order. For furniture made to order, you pay half now and half before delivery.",
           { heading: "Receipts" },
           "We email a receipt for every order. Need one with your business name? Start a chat and we'll make it for you.",
         ],
@@ -168,10 +168,10 @@ export const collections: Collection[] = [
       {
         slug: "reset-your-password",
         title: "Reset your password",
-        answer: "Select “Forgot password?” on the sign-in page and we'll email you a link to choose a new one.",
+        answer: "Select “Forgot password?” where you sign in and we'll email you a link to choose a new one.",
         keywords: "password reset forgot login log sign locked access",
         body: [
-          { steps: ["On the sign-in page, select Forgot password?", "Type your email address.", "Open the email from us and select the link.", "Choose a new password."] },
+          { steps: ["Where you sign in, select Forgot password?", "Type your email address.", "Open the email from us and select the link.", "Choose a new password."] },
           { heading: "No email?" },
           "Check your spam folder first. If it isn't there after 5 minutes, start a chat and we'll help you get back in.",
         ],
@@ -236,12 +236,16 @@ export function searchArticles(query: string): Article[] {
     .map((e) => e.article);
 }
 
-/** The best article for a question in someone's own words, or null when nothing fits well. */
+/**
+ * The best article for a question in someone's own words, or null when nothing fits well.
+ * At least a third of the words must fit, so "price match" isn't answered with delivery prices.
+ */
 export function bestArticle(question: string): Article | null {
   const terms = [...new Set(words(question).filter((w) => w.length > 2 && !STOP.has(w)))];
   let best: Article | null = null;
   let top = 0;
   for (const { article, strong, all } of index) {
+    if (terms.filter((t) => strong.includes(t) || all.includes(t)).length < terms.length / 3) continue;
     const score = terms.reduce((n, t) => n + (strong.includes(t) ? 3 : all.includes(t) ? 1 : 0), 0);
     if (score > top) [best, top] = [article, score];
   }

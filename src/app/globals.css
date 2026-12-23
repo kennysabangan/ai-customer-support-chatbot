@@ -1,16 +1,18 @@
-@import "tailwindcss";
+/* Only app code uses utility classes, so docs and .claude/ are not scanned. */
+@import "tailwindcss" source("../");
 
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-white: #ffffff;
-  --color-soft: #f5f5f4;
+  --color-soft: #f7f8f9;
+  /* One step darker, for message bubbles, switches and selected rows. */
+  --color-fill: #eef0f3;
   --color-ink: #111827;
-  --color-body: #374151;
+  --color-body: #4b5563;
   --color-muted: #6b7280;
   --color-line: #e5e7eb;
-  --color-hair: #ececea;
   --color-control: #d1d5db;
   --color-blue: #0057ff;
   --color-blue-deep: #0046cc;
@@ -31,7 +33,7 @@
 
 :root {
   /* Height of the top bar. On phones it includes the row with the view switch. */
-  --bar: 108px;
+  --bar: 112px;
 }
 @media (min-width: 768px) {
   :root {
@@ -48,6 +50,8 @@ html {
   color: var(--color-ink);
   scroll-padding-top: calc(var(--bar) + 16px);
   -webkit-text-size-adjust: 100%;
+  /* Prices, dates, times and counts line up everywhere. */
+  font-variant-numeric: tabular-nums;
 }
 
 button,
@@ -58,7 +62,27 @@ button:disabled {
   cursor: not-allowed;
 }
 
+.lucide {
+  stroke-width: 1.5;
+}
+
 @layer base {
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  /* Comfortable to tap on phones, whatever height the button has on larger screens. */
+  @media (max-width: 767.98px) {
+    button,
+    select {
+      min-width: 44px;
+      min-height: 44px;
+    }
+  }
   :focus-visible {
     outline: 2px solid var(--color-blue);
     outline-offset: 2px;
@@ -76,7 +100,7 @@ button:disabled {
   border: 1px solid var(--color-line);
   border-radius: 8px;
   background: var(--color-white);
-  padding: 8px 10px;
+  padding: 11px 12px;
   /* 16px keeps iOS from zooming in when a field is focused. */
   font-size: 16px;
   line-height: 20px;
@@ -95,6 +119,7 @@ button:disabled {
 }
 @media (min-width: 768px) {
   .field {
+    padding: 8px 10px;
     font-size: 14px;
   }
 }

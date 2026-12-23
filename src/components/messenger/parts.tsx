@@ -17,13 +17,13 @@ const iconButton = "flex size-10 shrink-0 items-center justify-center rounded-lg
 
 export const CloseButton = () => (
   <button type="button" aria-label="Close chat window" onClick={closeMessenger} className={iconButton}>
-    <X size={20} />
+    <X size={18} />
   </button>
 );
 
 export const BackButton = ({ onClick }: { onClick: () => void }) => (
   <button type="button" aria-label="Back" onClick={onClick} className={iconButton}>
-    <ArrowLeft size={20} />
+    <ArrowLeft size={18} />
   </button>
 );
 

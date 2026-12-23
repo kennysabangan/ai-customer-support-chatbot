@@ -1,6 +1,6 @@
 "use client";
 
-import { AtSign, ChevronDown, CircleUserRound, Inbox as InboxIcon, Layers, PanelLeft, Search, Sparkles, UserRoundX, type LucideIcon } from "lucide-react";
+import { AtSign, ChevronDown, CircleCheck, CircleUserRound, Inbox as InboxIcon, Layers, PanelLeft, Search, UserRoundX, type LucideIcon } from "lucide-react";
 import { motion } from "motion/react";
 import { useState } from "react";
 import { Avatar } from "@/components/shell/Avatar";
@@ -24,7 +24,7 @@ const VIEWS: View[] = [
   { id: "mentions", label: "Mentions", Icon: AtSign, has: (c) => !!c.mentionsMe },
   { id: "unassigned", label: "Unassigned", Icon: UserRoundX, has: (c) => c.handedOff && !c.assignee },
   { id: "all", label: "All", Icon: Layers, has: () => true },
-  { id: "ai", label: "AI resolved", Icon: Sparkles, has: (c) => c.resolvedBy === "ai", resolvedOnly: true },
+  { id: "ai", label: "AI resolved", Icon: CircleCheck, has: (c) => c.resolvedBy === "ai", resolvedOnly: true },
 ];
 const TEAM_VIEWS: View[] = teammates.map((t) => ({ id: t.id, label: t.name, has: (c) => c.assignee === t.id }));
 const ALL_VIEWS = [...VIEWS, ...TEAM_VIEWS];
@@ -41,12 +41,10 @@ export function Inbox() {
 
   const view = ALL_VIEWS.find((v) => v.id === viewId)!;
   const q = query.trim().toLowerCase();
-  const rows = conversations.filter(
-    (c) =>
-      view.has(c) &&
-      c.status === status &&
-      (!q || `${customer(c.customerId).name} ${c.title} ${c.messages.map((m) => m.text ?? "").join(" ")}`.toLowerCase().includes(q)),
+  const matches = conversations.filter(
+    (c) => view.has(c) && (!q || `${customer(c.customerId).name} ${c.title} ${c.messages.map((m) => m.text ?? "").join(" ")}`.toLowerCase().includes(q)),
   );
+  const rows = matches.filter((c) => c.status === status);
   const current = conversations.find((c) => c.id === selected);
 
   function choose(id: string) {
@@ -65,12 +63,12 @@ export function Inbox() {
           <button type="button" aria-label={collapsed ? "Show menu" : "Hide menu"} aria-expanded={!collapsed} onClick={() => setCollapsed(!collapsed)} className="hidden size-9 items-center justify-center rounded-lg text-body hover:bg-soft hover:text-ink lg:flex">
             <PanelLeft size={18} />
           </button>
-          <InboxIcon size={20} className="text-ink lg:hidden" aria-hidden />
+          <InboxIcon size={18} className="text-ink lg:hidden" aria-hidden />
         </div>
         <ul className="space-y-0.5">
           {VIEWS.map((v) => (
             <NavRow key={v.id} active={v.id === viewId} collapsed={collapsed} label={v.label} count={count(v)} onClick={() => choose(v.id)}>
-              {v.Icon && <v.Icon size={18} strokeWidth={1.9} aria-hidden />}
+              {v.Icon && <v.Icon size={18} aria-hidden />}
             </NavRow>
           ))}
         </ul>
@@ -109,9 +107,9 @@ export function Inbox() {
                 aria-pressed={status === s}
                 disabled={view.resolvedOnly && s === "open"}
                 onClick={() => setStatus(s)}
-                className={`h-8 rounded-lg px-3 text-sm font-medium capitalize transition-colors disabled:opacity-40 ${status === s ? "bg-soft text-ink" : "text-muted hover:text-ink"}`}
+                className={`h-8 rounded-lg px-3 text-sm font-medium capitalize transition-colors disabled:opacity-40 ${status === s ? "bg-fill text-ink" : "text-muted hover:text-ink"}`}
               >
-                {s} <span className="ml-0.5 font-normal tabular-nums">{conversations.filter((c) => view.has(c) && c.status === s).length}</span>
+                {s} <span className="ml-0.5 font-normal tabular-nums">{matches.filter((c) => c.status === s).length}</span>
               </button>
             ))}
           </div>
@@ -122,7 +120,12 @@ export function Inbox() {
           ))}
           {!rows.length && (
             <li className="px-6 py-14 text-center text-sm text-body">
-              {q ? "No conversations match your search." : status === "open" ? "You're all caught up." : "Nothing here yet."}
+              {q ? (
+                <>
+                  <p>No {status} conversations match “{query.trim()}”.</p>
+                  <button type="button" onClick={() => setQuery("")} className="mt-3 h-9 rounded-lg border border-line px-3 font-medium text-ink transition-colors hover:border-control hover:bg-soft">Clear search</button>
+                </>
+              ) : status === "open" ? "You're all caught up." : "Nothing here yet."}
             </li>
           )}
         </ul>
@@ -139,10 +142,10 @@ function NavRow({ active, collapsed, label, count, onClick, children }: { active
   const wide = collapsed ? "hidden" : "hidden lg:block";
   return (
     <li>
-      <button type="button" title={label} aria-label={label} aria-current={active ? "true" : undefined} onClick={onClick} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-[11px] text-left text-sm transition-colors ${active ? "bg-soft font-semibold text-ink" : "font-medium text-body hover:bg-soft"}`}>
+      <button type="button" title={label} aria-label={label} aria-current={active ? "true" : undefined} onClick={onClick} className={`flex h-9 w-full items-center gap-2.5 rounded-lg px-[11px] text-left text-sm transition-colors ${active ? "bg-fill font-semibold text-ink" : "font-medium text-body hover:bg-soft"}`}>
         <span className="shrink-0">{children}</span>
         <span className={`min-w-0 flex-1 truncate ${wide}`}>{label}</span>
-        {!!count && <span className={`text-xs font-normal text-muted tabular-nums ${wide}`}>{count}</span>}
+        {!!count && <span className={`text-xs font-normal ${active ? "text-body" : "text-muted"} ${wide}`}>{count}</span>}
       </button>
     </li>
   );
@@ -154,16 +157,16 @@ function Row({ conversation: c, active, onClick }: { conversation: Conversation;
   const person = customer(c.customerId);
   const tag = label(c);
   return (
-    <motion.li layout="position" transition={{ duration: 0.2 }} className="border-b border-hair">
-      <button type="button" aria-current={active ? "true" : undefined} onClick={onClick} className={`flex w-full gap-3 px-4 py-3.5 text-left transition-colors focus-visible:-outline-offset-2 ${active ? "bg-soft" : "hover:bg-soft"}`}>
+    <motion.li layout="position" transition={{ duration: 0.2 }} className="border-b border-line">
+      <button type="button" aria-current={active ? "true" : undefined} onClick={onClick} className={`flex w-full gap-3 px-4 py-3.5 text-left transition-colors focus-visible:-outline-offset-2 ${active ? "bg-fill" : "hover:bg-soft"}`}>
         <Avatar src={person.photo} name="" size={36} />
         <span className="min-w-0 flex-1">
           <span className="flex items-baseline justify-between gap-2">
             <span className={`truncate text-sm ${c.unreadByTeam ? "font-semibold" : "font-medium"}`}>{person.name}</span>
-            <span className="shrink-0 text-xs text-muted">{c.time}</span>
+            <span className={`shrink-0 text-xs ${active ? "text-body" : "text-muted"}`}>{c.time}</span>
           </span>
           <span className="mt-0.5 flex items-center gap-2">
-            <span className={`min-w-0 flex-1 truncate text-[13px] ${c.unreadByTeam ? "text-ink" : "text-muted"}`}>{preview(c)}</span>
+            <span className={`min-w-0 flex-1 truncate text-[13px] ${c.unreadByTeam ? "text-ink" : active ? "text-body" : "text-muted"}`}>{preview(c)}</span>
             {c.unreadByTeam && <span className="size-2 shrink-0 rounded-full bg-blue"><span className="sr-only">Unread</span></span>}
           </span>
           <span className={`mt-1.5 block text-xs font-medium ${active && tag.tone === "quiet" ? "text-body" : TONES[tag.tone]}`}>{tag.text}</span>

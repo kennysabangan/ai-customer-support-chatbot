@@ -1,3 +1,10 @@
+## UI and UX work
+
+Read the skills in `.claude/skills/` before any UI or UX work, starting with `enterprise-ui-anti-ai-slop` and `ui-ux-screen-map-audit`. Then:
+
+- Light mode only. Real photos only. No sideways scrolling at 1280×800 or 390×844.
+- After a UI change, run `node scripts/screen-map.mjs`, look at the new screenshots and update `docs/SCREEN_MAP.md`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

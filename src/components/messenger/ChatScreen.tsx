@@ -3,7 +3,7 @@
 import { ArrowUp, Paperclip } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useRef, useState } from "react";
-import { Avatar } from "@/components/shell/Avatar";
+import { Avatar, LogoMark } from "@/components/shell/Avatar";
 import { ME, teammate } from "@/data/people";
 import { STARTERS } from "@/lib/assistant";
 import { completeCard, go, markReadByCustomer, publicMessages, sendFromCustomer, talkToPerson, useStore } from "@/lib/store";
@@ -26,9 +26,10 @@ export function ChatScreen({ id }: { id: string | null }) {
     const el = scroller.current;
     if (!el) return;
     // After the first paint, follow the conversation smoothly.
-    const frame = requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }));
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+    const frame = requestAnimationFrame(() => el.scrollTo({ top: el.scrollHeight, behavior }));
     // Cards grow as they open, so settle at the bottom once they have.
-    const timer = setTimeout(() => el.scrollTo({ top: el.scrollHeight, behavior: "smooth" }), 320);
+    const timer = setTimeout(() => el.scrollTo({ top: el.scrollHeight, behavior }), 320);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
@@ -43,7 +44,7 @@ export function ChatScreen({ id }: { id: string | null }) {
     <>
       <div className="flex h-16 shrink-0 items-center gap-1 border-b border-line px-2">
         <BackButton onClick={() => go({ name: "home" })} />
-        <Avatar src={photo.photo} name={photo.name} size={36} online />
+        {handedOff ? <Avatar src={photo.photo} name={photo.name} size={36} online /> : <LogoMark size={36} />}
         <div className="ml-2 min-w-0 flex-1">
           <h2 className="truncate text-base leading-5 font-semibold">Halden Support</h2>
           <p className="truncate text-xs text-muted">{handedOff ? "Maya replies in a few minutes" : "Typically replies instantly"}</p>
@@ -56,7 +57,7 @@ export function ChatScreen({ id }: { id: string | null }) {
           <div className="pb-2">
             <p className="text-center text-xs text-muted">Ask us anything about your order</p>
             <div className="mt-4 flex flex-col items-start gap-2">
-              {STARTERS.map((q, i) => <Chip key={q} index={i} label={q} onClick={() => sendFromCustomer(id, q)} />)}
+              {STARTERS.map((q) => <Chip key={q} label={q} onClick={() => sendFromCustomer(id, q)} />)}
             </div>
           </div>
         )}
@@ -64,7 +65,7 @@ export function ChatScreen({ id }: { id: string | null }) {
         <AnimatePresence>{typing && <TypingBubble key="typing" showAvatar={last?.from !== "ai"} />}</AnimatePresence>
         {chips.length > 0 && (
           <div key={last?.id} className="mt-3 flex flex-wrap gap-2 pl-9">
-            {chips.map((c, i) => <Chip key={c} index={i} label={c} onClick={() => sendFromCustomer(id, c)} />)}
+            {chips.map((c) => <Chip key={c} label={c} onClick={() => sendFromCustomer(id, c)} />)}
           </div>
         )}
       </div>
@@ -74,16 +75,15 @@ export function ChatScreen({ id }: { id: string | null }) {
   );
 }
 
-function Chip({ label, index, onClick }: { label: string; index: number; onClick: () => void }) {
+function Chip({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <motion.button
       type="button"
       initial={{ opacity: 0, y: 4 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.1 + index * 0.04, duration: 0.2 }}
-      whileTap={{ scale: 0.97 }}
+      transition={{ duration: 0.2 }}
       onClick={onClick}
-      className="min-h-9 rounded-full border border-line bg-white px-3.5 py-1.5 text-left text-sm font-medium text-blue transition-colors hover:border-blue"
+      className="min-h-11 rounded-full md:min-h-9 border border-control bg-white px-3.5 py-1.5 text-left text-sm font-medium text-blue transition-colors hover:border-blue"
     >
       {label}
     </motion.button>
@@ -108,7 +108,7 @@ function Composer({ onSend, onPerson }: { onSend: (text: string, image?: string)
   }
 
   return (
-    <div className="shrink-0 px-3 pt-1 pb-[max(10px,env(safe-area-inset-bottom))]">
+    <div className="shrink-0 px-3 pt-1 pb-[max(4px,env(safe-area-inset-bottom))] md:pb-2.5">
       <div className="field-within flex items-end gap-1 rounded-[10px] border border-line bg-white p-1 transition-[border-color,box-shadow]">
         <textarea
           ref={field}
@@ -124,7 +124,7 @@ function Composer({ onSend, onPerson }: { onSend: (text: string, image?: string)
               send();
             }
           }}
-          className="field-sizing-content max-h-28 min-h-9 min-w-0 flex-1 resize-none bg-transparent px-2.5 py-2 text-base leading-5 placeholder:text-muted md:text-sm md:leading-5"
+          className="field-sizing-content max-h-28 min-h-11 min-w-0 flex-1 resize-none bg-transparent px-2.5 py-3 text-base leading-5 placeholder:text-muted md:min-h-9 md:py-2 md:text-sm md:leading-5"
         />
         <input
           ref={file}
@@ -140,11 +140,11 @@ function Composer({ onSend, onPerson }: { onSend: (text: string, image?: string)
         <button type="button" aria-label="Add a photo" onClick={() => file.current?.click()} className="flex size-9 shrink-0 items-center justify-center rounded-lg text-body transition-colors hover:bg-soft hover:text-ink">
           <Paperclip size={18} />
         </button>
-        <button type="button" aria-label="Send message" disabled={!ready} onClick={send} className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors ${ready ? "bg-blue text-white hover:bg-blue-deep" : "bg-soft text-muted"}`}>
-          <ArrowUp size={18} strokeWidth={2.5} />
+        <button type="button" aria-label="Send message" disabled={!ready} onClick={send} className={`flex size-9 shrink-0 items-center justify-center rounded-lg transition-colors ${ready ? "bg-blue text-white hover:bg-blue-deep" : "bg-fill text-muted"}`}>
+          <ArrowUp size={18} />
         </button>
       </div>
-      <div className="flex h-7 items-end justify-center">
+      <div className="flex h-11 items-center justify-center md:h-7 md:items-end">
         {onPerson ? (
           <button type="button" onClick={onPerson} className="rounded text-[13px] text-muted hover:text-ink hover:underline">Talk to a person</button>
         ) : (

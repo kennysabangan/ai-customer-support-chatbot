@@ -8,13 +8,13 @@ import "./globals.css";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], display: "swap" });
 
-const title = "AI customer support chatbot · Live demo by Kenneth Sabangan";
+const title = "AI customer support chatbot | Live demo by Kenneth Sabangan";
 const description =
   "A friendly support chat that answers customers instantly, handles refunds, deliveries and returns in one tap, and passes the conversation to your team when a person is needed.";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://kenneth-ai-chatbot.vercel.app"),
-  title: { default: title, template: "%s · Halden Support" },
+  title: { default: title, template: "%s | Halden Support" },
   description,
   authors: [{ name: "Kenneth Sabangan" }],
   openGraph: { title, description, images: [{ url: "/og.jpg", width: 1200, height: 630 }] },

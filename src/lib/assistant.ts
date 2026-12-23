@@ -95,7 +95,7 @@ export function planReply(text: string, history: Message[]): Reply {
     };
   }
   if (/can['’]?t (i|you) return/i.test(text)) {
-    return { bubbles: ["We can't take back lit candles, made-to-order items or gift cards. Everything else is fine."], chips: DEFAULT_CHIPS };
+    return { bubbles: ["We can't take back lit candles, items made to order or gift cards. Everything else is fine."], chips: DEFAULT_CHIPS };
   }
   if (RETURN.test(text) && !RETURN_POLICY.test(text)) {
     if (card("return", "done")) {

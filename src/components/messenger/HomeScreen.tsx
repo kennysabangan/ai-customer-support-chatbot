@@ -29,7 +29,7 @@ export function HomeScreen() {
             <span className="block text-sm font-semibold">Send us a message</span>
             <span className="mt-0.5 block text-sm text-muted">We&apos;ll reply instantly</span>
           </span>
-          <SendHorizontal size={20} className="text-blue" fill="currentColor" aria-hidden />
+          <SendHorizontal size={18} className="shrink-0 text-blue" aria-hidden />
         </button>
 
         <section className={card}>
@@ -50,7 +50,7 @@ export function HomeScreen() {
           <div className="p-2 pb-1">
             <button type="button" onClick={() => go({ name: "help" })} className="flex w-full items-center justify-between rounded-lg bg-soft px-3 py-2.5 text-sm font-semibold">
               Search for help
-              <Search size={17} className="text-blue" aria-hidden />
+              <Search size={18} className="text-blue" aria-hidden />
             </button>
           </div>
           <ul className="pb-1.5">
